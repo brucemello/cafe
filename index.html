@@ -14,7 +14,7 @@ html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
-h1{font-size:clamp(25px,6.6vw,32px);line-height:1.05;font-weight:800;margin:0}
+h1{font-size:clamp(21px,6.2vw,32px);line-height:1.05;font-weight:800;margin:0}
 header{padding:16px 16px 0;display:grid;gap:12px}main{display:grid;grid-template-areas:"top" "plan" "facts" "go"}
 .top{grid-area:top;padding:20px 16px;display:grid;gap:16px}
 .plan{grid-area:plan;background:var(--field);color:#fff;padding:20px 16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:center}
@@ -28,12 +28,12 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4
 nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
-<header><div class="head"><h1>Extração de café</h1><button class="snd" id="snd" aria-pressed="true">Som ligado</button></div>
+<header><div class="head"><h1>Extração de café</h1><div style="display:flex;gap:8px;flex:none"><button class="snd" id="snd" aria-pressed="true">Com som</button><button class="snd" id="help" aria-label="Como usar" title="Como usar" style="width:44px;padding:0;font-size:20px;font-weight:800">?</button></div></div>
 <nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#receitas">Receitas</a><a href="#diario">Diário</a></nav></header>
 <main id="v-preparo">
 <style>
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.snd{height:44px;padding:0 14px;border-radius:22px;background:var(--well);font-weight:600;font-size:15px;flex:none}
+.snd{height:44px;padding:0 11px;border-radius:22px;background:var(--well);font-weight:600;font-size:15px;flex:none}
 #m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #m button{min-height:48px;border-radius:12px;background:var(--well);padding:2px 4px;line-height:1.15;overflow-wrap:anywhere}
 #m .new{background:none;box-shadow:inset 0 0 0 2px var(--well);font-weight:600}
@@ -127,6 +127,16 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
   <p class="err" id="derr" role="alert" hidden></p>
   <div class="acts" style="margin:0"><button class="btn" style="margin:0">Salvar no diário</button><button type="button" class="lite" id="dx">Cancelar</button></div></form>
 </section>
+<style>
+#tour{position:fixed;inset:0;z-index:20;touch-action:none;overflow:hidden}
+#hole{position:absolute;border-radius:18px;box-shadow:0 0 0 4px #fff,0 0 0 9999px #0b0706cc;transition:all .25s}
+#tour.mid{background:#0b0706cc}#tour.mid #hole{display:none}
+#tip-card{position:absolute;left:16px;right:16px;margin:auto;max-width:420px;background:var(--bg);color:var(--ink);border-radius:22px;padding:18px;outline:0}
+#tq{position:absolute;top:6px;right:6px;width:44px;height:44px;font-size:24px;line-height:1;color:var(--gray)}#tip-card h2{margin:0 36px 6px 0;font-size:22px;line-height:1.15;font-weight:800}#tip-card p{margin:0}
+#tip-card .end{display:flex;align-items:center;gap:8px;margin-top:16px}#tip-card .btn{margin:0;min-height:44px}
+#tn{margin-right:auto!important;color:var(--gray);font-size:15px}
+</style>
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div id="hole"></div><div id="tip-card" tabindex="-1"><button id="tq" aria-label="Fechar tutorial">×</button><h2 id="tt"></h2><p id="tx" aria-live="polite"></p><div class="end"><p id="tn"></p><button class="lite" id="tb"></button><button class="btn" id="tg"></button></div></div></div>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 <script>{
 // Mesmas receitas e contas do widget "Extração de Café": mudou aqui, muda lá.
@@ -177,7 +187,7 @@ function draw(){
   $("setup").hidden=!idle;$("run").hidden=idle;
   $("m").innerHTML=all().map(m=>`<button data-id="${esc(m.id)}" aria-pressed="${m.id===p.m.id}">${esc(m.name)}</button>`).join("")+'<button class="new" data-id="">+ Criar</button>';
   for(const i of["g","r"]){if(document.activeElement!==$(i))$(i).value=+(+p[i]).toFixed(1);$(i+"-").disabled=p[i]<=LIM[i][0];$(i+"+").disabled=p[i]>=LIM[i][1]}
-  $("snd").textContent=S.sound?"Som ligado":"Som desligado";$("snd").setAttribute("aria-pressed",S.sound);
+  $("snd").textContent=S.sound?"Com som":"Sem som";$("snd").setAttribute("aria-pressed",S.sound);
   $("water").textContent=p.water+" g de água";jar(p,f);
   $("steps").innerHTML=p.steps.map((x,i)=>`<li class="${i===f.now?"now":!idle&&i<f.now?"past":""}"><span>${clock(x.t)}</span><span>${esc(x.name)}</span><b>${x.w?x.w+" g":""}</b></li>`).join("");
   $("facts").innerHTML=[["Moagem",p.m.grind],["Temperatura da água",p.m.temp+" °C"],["Tempo total",clock(p.end)],["Rende cerca de",Math.round((p.water-2*p.g)/10)*10+" ml"]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
@@ -296,6 +306,44 @@ $("impb").onclick=()=>$("imp").click();
 $("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!==KEY)throw 0;
  const rs=(j.receitas||[]).filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.steps)&&!check(x)),ds=(j.diario||[]).filter(x=>x&&typeof x.id==="string"&&[x.at,x.g,x.r,x.water,x.end].every(Number.isFinite)).map(x=>({...x,stars:clamp(Math.round(+x.stars||0),[0,5])}));
  R=[...R.filter(o=>!rs.some(x=>x.id===o.id)),...rs];saveR();await tx("readwrite",o=>{ds.forEach(x=>o.put(x))});drawD();toast(`Cópia restaurada: ${rs.length} receitas e ${ds.length} registros.`)}catch{toast("Esse arquivo não é uma cópia do Extração de café.")}};
+// Tutorial: destaca as partes reais da tela, uma de cada vez
+const TOUR=[
+ {t:"Vamos fazer um café?",x:"Em 1 minuto você aprende a usar: do método ao último despejo."},
+ {v:"preparo",q:"#m",t:"Escolha o método",x:"Toque no que você tem em casa. A receita muda na hora."},
+ {v:"preparo",q:".two",t:"Diga quanto café vai usar",x:"Use + e − ou digite os gramas. Proporção 1:16 quer dizer 16 g de água para cada grama de café: número menor, café mais forte."},
+ {v:"preparo",q:".plan",t:"Veja quanto e quando despejar",x:"Cada linha mostra o tempo e o peso que a balança deve marcar. O peso é o total, então não zere a balança entre os despejos."},
+ {v:"preparo",q:"#go",t:"Inicie junto com a água",x:"Toque aqui ao começar a despejar. A tela diz o que fazer e apita a cada passo. Deixe-a ligada e o som do celular ativo."},
+ {v:"receitas",q:"#rnew",t:"Crie a sua extração",x:"Comece por um método pronto e mude os tempos e os pesos. Sua receita aparece junto dos outros métodos."},
+ {v:"diario",q:"#dnew",t:"Guarde os cafés que fizer",x:"Registre com foto, nota e o que achou. Depois, toque em Repetir para fazer igual."},
+ {v:"preparo",t:"Tudo pronto!",x:"Para rever este tutorial, toque no ? no alto da tela. Bom café!"}];
+let at=-1;
+const seenTour=()=>{try{localStorage.setItem(KEY+"-tutorial","1")}catch{}};
+const target=()=>{const e=TOUR[at]?.q&&document.querySelector(TOUR[at].q);return e&&e.getClientRects().length?e:null};
+function place(){
+ if(at<0)return;const e=target(),c=$("tip-card"),H=innerHeight,h=c.offsetHeight;$("tour").classList.toggle("mid",!e);
+ if(!e){c.style.top=Math.max(12,(H-h)/2)+"px";return}
+ const b=e.getBoundingClientRect(),y0=Math.max(8,b.top-8),y1=Math.min(H-8,b.bottom+8),o=$("hole").style;
+ o.left=Math.max(4,b.left-8)+"px";o.width=Math.min(innerWidth-8,b.width+16)+"px";o.top=y0+"px";o.height=Math.max(0,y1-y0)+"px";
+ c.style.top=(H-y1>=h+28?y1+16:y0>=h+28?y0-h-16:H-h-12)+"px";
+}
+function step(n,dir=1){
+ while(TOUR[n]?.q){show(TOUR[n].v);at=n;route();if(target())break;n+=dir}
+ if(!TOUR[n])return endTour();
+ at=n;const d=TOUR[n],last=n===TOUR.length-1;if(d.v)show(d.v);route();
+ $("tt").textContent=d.t;$("tx").textContent=d.x;$("tn").textContent=n&&!last?n+" de "+(TOUR.length-2):"";
+ $("tb").textContent=n?"Voltar":"Agora não";$("tb").hidden=last;$("tg").textContent=n?last?"Fazer meu café":"Próximo":"Começar";
+ const e=target();if(e&&e.id!=="go")scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-24),behavior:"instant"});
+ place();requestAnimationFrame(place);$("tip-card").focus({preventScroll:true});
+}
+const rest=on=>document.querySelectorAll("header,main,.view").forEach(e=>e.inert=on);
+function startTour(){if(S.run&&phase(plan()).is==="on")return toast("Termine ou pare o preparo para ver o tutorial.");$("rf").hidden=$("df").hidden=true;$("rl").hidden=$("dl").hidden=false;$("toast").hidden=true;S.run=null;draw();$("tour").hidden=false;rest(true);step(0)}
+function endTour(){seenTour();at=-1;$("tour").hidden=true;rest(false);show("preparo");$("help").focus({preventScroll:true})}
+$("help").onclick=()=>{if(($("rf").hidden&&$("df").hidden))startTour();else toast("Salve ou cancele o que está preenchendo para ver o tutorial.")};
+$("tq").onclick=()=>endTour();$("tg").onclick=()=>at===TOUR.length-1?endTour():step(at+1);$("tb").onclick=()=>at?step(at-1,-1):endTour();
+addEventListener("resize",place);addEventListener("scroll",place,{passive:true});
+document.addEventListener("keydown",e=>{if(at<0)return;if(e.key==="Escape")endTour();if(e.key==="ArrowRight")$("tg").click();if(e.key==="ArrowLeft"&&at)step(at-1,-1);if(e.key==="Tab"){const f=[$("tb"),$("tg"),$("tq")].filter(b=>!b.hidden),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1)+f.length)%f.length].focus()}});
 route();
+let first=true;try{first=!localStorage.getItem(KEY+"-tutorial")}catch{first=false}
+if(first&&!S.run&&!location.hash)setTimeout(startTour,400);
 draw();setInterval(draw,200);
 }</script></body></html>
