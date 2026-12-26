@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extração de café</title>
+<meta name="description" content="Escolha o método, informe os gramas de café e siga os despejos com cronômetro.">
+<meta property="og:title" content="Extração de café"><meta property="og:description" content="Escolha o método, informe os gramas e siga os despejos com cronômetro."><meta property="og:type" content="website"><meta property="og:url" content="https://brucemello.github.io/cafe/"><meta property="og:image" content="https://brucemello.github.io/cafe/icone.png">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Café"><meta name="theme-color" content="#c4342d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1c1512,#f6efea);--gray:light-dark(#5f5753,#b5aaa4);--well:light-dark(#f3efed,#2b2421);--coffee:light-dark(#6b3a22,#c98a5e);--on:light-dark(#fff,#15110f);--field:light-dark(#c4342d,#8a221d);--cherry:light-dark(#c4342d,#ff7a6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+h1{font-size:clamp(25px,6.6vw,32px);line-height:1.05;font-weight:800;margin:0}
+main{display:grid;grid-template-areas:"top" "plan" "facts" "go"}
+.top{grid-area:top;padding:20px 16px;display:grid;gap:16px}
+.plan{grid-area:plan;background:var(--field);color:#fff;padding:20px 16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:center}
+.facts{grid-area:facts;padding:20px 16px;margin:0}
+.bar{grid-area:go;position:sticky;bottom:0;background:var(--bg);padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"top plan" "facts plan" "go plan";min-height:100vh}.top,.facts,.bar{padding-inline:clamp(24px,4vw,64px)}.top{padding-top:40px}.bar{padding-bottom:32px}.plan{padding:40px clamp(24px,4vw,64px)}h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.snd{height:44px;padding:0 14px;border-radius:22px;background:var(--well);font-weight:600;font-size:15px;flex:none}
+#m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#m button{height:44px;border-radius:12px;background:var(--well);padding:0 4px}
+#m [aria-pressed=true]{background:var(--coffee);color:var(--on);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.two label{display:block;color:var(--gray);font-size:15px;margin-bottom:4px}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.st button{height:44px;border-radius:50%;background:var(--well);font-size:24px;line-height:1;font-weight:600}
+.st button:disabled{opacity:.35;cursor:default}
+.val{display:flex;justify-content:center;align-items:baseline;font-weight:800;font-size:20px}
+.val input{width:2.2em;height:44px;padding:0;text-align:center;font-weight:800;border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+.val input::-webkit-inner-spin-button{appearance:none}
+.sub{color:var(--gray);margin:0}#clock{font-size:clamp(76px,22vw,128px);line-height:1;font-weight:800;letter-spacing:-.03em}
+#order{font-size:26px;line-height:1.15;font-weight:800;color:var(--cherry);margin:8px 0 2px}
+.track{height:8px;border-radius:4px;background:var(--well);overflow:hidden;margin-top:14px}.track i{display:block;height:100%;width:0;background:var(--coffee)}
+</style>
+<section class="top">
+ <div class="head"><h1>Extração de café</h1><button class="snd" id="snd" aria-pressed="true">Som ligado</button></div>
+ <div id="setup" style="display:grid;gap:16px">
+  <div id="m" role="group" aria-label="Método"></div>
+  <div class="two">
+   <div><label for="g">Café</label><div class="st"><button id="g-" aria-label="Menos café">−</button><span class="val"><input id="g" type="number" inputmode="numeric" min="8" max="60">g</span><button id="g+" aria-label="Mais café">+</button></div></div>
+   <div><label for="r">Proporção</label><div class="st"><button id="r-" aria-label="Menos água">−</button><span class="val">1:<input id="r" type="number" inputmode="numeric" min="10" max="20" style="text-align:left;width:1.5em"></span><button id="r+" aria-label="Mais água">+</button></div></div>
+  </div>
+ </div>
+ <div id="run" hidden><p class="sub" id="what"></p><div id="clock" role="timer">0:00</div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><div class="track"><i id="prog"></i></div></div>
+</section>
+<style>
+#jar{width:100%;max-height:62vh;display:block}#jar path{transition:opacity 1.2s}
+.plan h2{font-size:clamp(24px,3.4vw,40px);line-height:1.05;margin:0 0 12px;font-weight:800}
+#steps{list-style:none;margin:0 -10px;padding:0}
+#steps li{display:grid;grid-template-columns:2.7em minmax(0,1fr) auto;gap:6px;padding:9px 10px;border-radius:10px}
+#steps b{font-weight:800}#steps .past{opacity:.72}#steps .now{background:#fff;color:#a82720;font-weight:800}
+@media(min-width:1100px){#steps{font-size:20px}}
+</style>
+<section class="plan" aria-label="Despejos"><svg id="jar" viewBox="0 0 100 150" aria-hidden="true"></svg><div><h2 id="water"></h2><ol id="steps"></ol></div></section>
+<style>
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.facts dt{color:var(--gray)}.facts dd{margin:0;font-weight:600;text-align:right}
+.facts p{color:var(--gray);font-size:14px;margin:10px 0 0;max-width:60ch}
+.inv{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;padding:0 16px;border-radius:24px;background:var(--well);color:var(--ink);font-weight:600;text-decoration:none}
+#go{flex:1;height:56px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:800;font-size:18px}
+</style>
+<section class="facts"><dl id="facts" style="margin:0"></dl><p>Os pesos são acumulados, como aparecem na balança. A receita é um ponto de partida: ajuste ao seu gosto. O aviso toca com esta página aberta e a tela ligada.</p><a class="inv" id="convidar" target="_blank" rel="noopener" href="https://wa.me/?text=Oi%21%20Fiz%20uma%20p%C3%A1gina%20que%20ajuda%20a%20preparar%20caf%C3%A9%20%E2%98%95%0Ahttps%3A%2F%2Fbrucemello.github.io%2Fcafe%2F%0A%0A1.%20Toque%20no%20seu%20m%C3%A9todo%0A2.%20Coloque%20os%20gramas%20de%20caf%C3%A9%0A3.%20Toque%20em%20Iniciar%20e%20siga%20a%20tela">Convidar pelo WhatsApp</a></section>
+<div class="bar"><button id="go"></button></div>
+</main>
+<script>{
+// Mesmas receitas e contas do widget "Extração de Café": mudou aqui, muda lá.
+const METHODS=[
+ {id:"v60",name:"V60",ratio:16,bloom:3,pours:[[45,.6],[90,1]],end:180,drip:true,temp:94,grind:"Média-fina"},
+ {id:"melitta",name:"Melitta",ratio:15,bloom:2,pours:[[40,.6],[90,1]],end:210,drip:true,temp:93,grind:"Média"},
+ {id:"kalita",name:"Kalita",ratio:16,bloom:2,pours:[[45,.4],[75,.7],[105,1]],end:195,drip:true,temp:93,grind:"Média"},
+ {id:"chemex",name:"Chemex",ratio:16,bloom:2,pours:[[45,.6],[105,1]],end:270,drip:true,temp:94,grind:"Média-grossa"},
+ {id:"prensa",name:"Prensa",ratio:15,bloom:2,pours:[[30,1]],press:240,end:270,temp:95,grind:"Grossa"},
+ {id:"aeropress",name:"AeroPress",ratio:14,bloom:2,pours:[[30,1]],press:90,end:120,temp:88,grind:"Média-fina"}];
+const LIM={g:[8,60],r:[10,20]},HALF=18e5,KEY="extracao-cafe";
+const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+let S={method:"v60",g:20,ratios:{},sound:true,run:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function plan(){
+ const m=METHODS.find(m=>m.id===S.method)||METHODS[0],g=S.g,r=S.ratios[m.id]??m.ratio,water=g*r,k=m.drip?clamp(1+(g-20)*.012,[.9,1.5]):1,sec=t=>Math.round(t*k/5)*5;
+ const steps=[{t:0,w:Math.round(g*m.bloom/5)*5,name:"Pré-infusão"},...m.pours.map(([t,p],i)=>({t:sec(t),w:p===1?water:Math.round(water*p/5)*5,name:m.pours.length>1?"Despejo "+(i+1):"Despejo"}))];
+ if(m.press)steps.push({t:m.press,name:"Pressionar"});
+ return{m,g,r,water,steps,end:sec(m.end)};
+}
+function phase(p){
+ if(!S.run)return{is:"idle",now:-1,s:0};
+ const s=(Date.now()-S.run)/1000;
+ if(s>=p.end+HALF/1000){S.run=null;save();return{is:"idle",now:-1,s:0}}
+ return s<p.end?{is:"on",now:p.steps.filter(x=>x.t<=s).length-1,s}:{is:"ready",now:p.steps.length,s:p.end};
+}
+function jar(p,f){
+ const T=42,L=y=>20-20*(y-T)/108,R=y=>62+20*(y-T)/108,H=93;
+ const slab=(a,b,floor)=>floor?`M${L(a)} ${a}L${R(a)} ${a}L${R(b-9)} ${b-9}Q${R(b)} ${b} ${R(b)-9} ${b}L${L(b)+9} ${b}Q${L(b)} ${b} ${L(b-9)} ${b-9}Z`:`M${L(a)} ${a}L${R(a)} ${a}L${R(b)} ${b}L${L(b)} ${b}Z`;
+ const pours=p.steps.filter(x=>x.w);
+ $("jar").innerHTML=`<path d="M75 64C99 61 99 120 79 120" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><path d="${slab(T,150,1)}" fill="#fff" fill-opacity=".28"/>`
+ +(p.m.press?'<path d="M26 0H56V8H44V30H64V38H18V30H38V8H26Z" fill="#fff"/>':'<path d="M8 0H74L52 28H66V36H16V28H30Z" fill="#fff"/>')
+ +pours.map((x,i)=>`<path d="${slab(150-x.w/p.water*H,150-(i?pours[i-1].w/p.water*H+1.4:0),!i)}" fill="#35160c" opacity="${f.is==="ready"||i<=f.now?1:.34}"/>`).join("");
+}
+let seen="";
+function draw(){
+ const p=plan(),f=phase(p),idle=f.is==="idle",on=f.is==="on",k=JSON.stringify([S,f.is,f.now]);
+ if(k!==seen){seen=k;
+  $("setup").hidden=!idle;$("run").hidden=idle;
+  $("m").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===p.m.id));
+  for(const i of["g","r"]){if(document.activeElement!==$(i))$(i).value=p[i];$(i+"-").disabled=p[i]<=LIM[i][0];$(i+"+").disabled=p[i]>=LIM[i][1]}
+  $("snd").textContent=S.sound?"Som ligado":"Som desligado";$("snd").setAttribute("aria-pressed",S.sound);
+  $("water").textContent=p.water+" g de água";jar(p,f);
+  $("steps").innerHTML=p.steps.map((x,i)=>`<li class="${i===f.now?"now":!idle&&i<f.now?"past":""}"><span>${clock(x.t)}</span><span>${x.name}</span><b>${x.w?x.w+" g":""}</b></li>`).join("");
+  $("facts").innerHTML=[["Moagem",p.m.grind],["Temperatura da água",p.m.temp+" °C"],["Tempo total",clock(p.end)],["Rende cerca de",Math.round((p.water-2*p.g)/10)*10+" ml"]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+  $("what").textContent=`${p.m.name} · ${p.g} g · 1:${p.r}`;
+  const x=p.steps[f.now];$("order").textContent=on?(x.w?`Despeje até ${x.w} g`:"Pressione devagar"):f.is==="ready"?"Pronto, pode servir":"";
+  $("go").textContent=on?"Parar":f.is==="ready"?"Novo preparo":"Iniciar · "+clock(p.end);
+ }
+ if(!idle){$("clock").textContent=clock(Math.floor(f.s));$("prog").style.width=f.s/p.end*100+"%";
+  const n=p.steps[f.now+1],left=Math.ceil((n?n.t:p.end)-f.s);$("next").textContent=on?(n?"Próximo passo em ":"Fim em ")+clock(left):"Extração de "+clock(p.end)}
+}
+// Som: tudo é agendado no relógio do áudio, e refeito quando a página volta
+let ac,nodes=[],lock;
+function hush(){nodes.forEach(o=>{try{o.stop()}catch{}});nodes=[]}
+function tone(at,hz,len){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=hz;v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(.4,at+.015);v.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(v).connect(ac.destination);o.start(at);o.stop(at+len+.02);nodes.push(o)}
+async function ring(){
+ hush();if(!S.sound||!S.run)return;
+ try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")await ac.resume();hush();if(!S.run||!S.sound)return;
+  const p=plan(),t0=ac.currentTime-(Date.now()-S.run)/1000,put=(s,hz,len)=>{if(t0+s>=ac.currentTime-.05)tone(Math.max(t0+s,ac.currentTime),hz,len)};
+  p.steps.slice(1).forEach(x=>{[3,2,1].forEach(d=>put(x.t-d,520,.09));put(x.t,880,.28);put(x.t+.32,1175,.45)});
+  [0,.35,.7].forEach(d=>put(p.end+d,1175,.3));
+ }catch{}
+}
+async function awake(){try{if(S.run&&!document.hidden)lock=await navigator.wakeLock?.request("screen")}catch{}}
+const change=()=>{save();draw()};
+const set=(i,v)=>{v=clamp(Math.round(v),LIM[i]);if(i==="g")S.g=v;else S.ratios[S.method]=v;change()};
+$("m").innerHTML=METHODS.map(m=>`<button data-id="${m.id}">${m.name}</button>`).join("");
+$("m").onclick=e=>{const b=e.target.closest("button");if(b){S.method=b.dataset.id;change()}};
+for(const i of["g","r"]){
+ $(i+"-").onclick=()=>set(i,plan()[i]-1);$(i+"+").onclick=()=>set(i,plan()[i]+1);
+ $(i).oninput=e=>{const v=+e.target.value;if(v>=LIM[i][0]&&v<=LIM[i][1])set(i,v)};
+ $(i).onchange=e=>{if(e.target.value)set(i,+e.target.value);e.target.value=plan()[i]};
+ $(i).onblur=e=>{e.target.value=plan()[i]};$(i).onfocus=e=>e.target.select();$(i).onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+}
+$("snd").onclick=()=>{S.sound=!S.sound;change();ring()};
+$("go").onclick=()=>{document.activeElement?.blur();if(S.run){S.run=null;hush();lock?.release?.();lock=null}else{S.run=Date.now();awake();scrollTo({top:0})}change();ring()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(S.run){awake();if(ac)ring()}}});
+draw();setInterval(draw,200);
+}</script></body></html>
