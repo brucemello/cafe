@@ -22,16 +22,17 @@ header{padding:16px 16px 0;display:grid;gap:12px}main{display:grid;grid-template
 .bar{grid-area:go;position:sticky;bottom:0;background:var(--bg);padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:8px}
 @media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"top plan" "facts plan" "go plan";min-height:calc(100vh - 130px)}header,.view{padding-inline:clamp(24px,4vw,64px)!important}.top,.facts,.bar{padding-inline:clamp(24px,4vw,64px)}.bar{padding-bottom:32px}.plan{padding:40px clamp(24px,4vw,64px)}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script src="nuvem.js?v=3" defer></script></head><body>
+</style><script src="nuvem.js?v=4" defer></script></head><body>
 <style>
 .ic{display:flex;gap:6px;flex:none}.ic .snd{width:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ink);text-decoration:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.ic .in{background:var(--coffee);color:var(--on);font-size:18px}
 .note{background:var(--well);border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.note span{flex:1 1 200px}.note .lite{background:var(--bg)}
 nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--well);max-width:560px}
 nav a{font-size:15px;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600}
+nav:has(#adm:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}nav:has(#adm:not([hidden])) a{font-size:14px}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
 <header><div class="head"><h1>Extração de café</h1><div class="ic"><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor" stroke="none"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="snd" id="help" aria-label="Como usar" title="Como usar">?</button><a class="snd" id="me" href="#conta" aria-label="Sua conta" title="Sua conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4.5 4-6 8-6s7 1.500 8 6"/></svg></a></div></div>
-<nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#pacotes">Pacotes</a><a href="#receitas">Receitas</a><a href="#diario">Diário</a></nav><div class="note" id="mig" hidden><span></span><button class="lite">Levar para a conta</button></div></header>
+<nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#pacotes">Pacotes</a><a href="#receitas">Receitas</a><a href="#diario">Diário</a><a href="#painel" id="adm" hidden>Admin</a></nav><div class="note" id="aviso" hidden><span>O app está em teste. Quem administra pode ver seu nome, e-mail, os dias em que você usou e quantos preparos fez. Seus cafés e fotos não entram nisso. É opcional e você pode mudar em Sua conta. <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidade</a>.</span><button class="lite" id="avok">Tudo bem</button><button class="lite" id="avno">Não enviar</button></div><div class="note" id="mig" hidden><span></span><button class="lite">Levar para a conta</button></div></header>
 <main id="v-preparo">
 <style>
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -129,7 +130,8 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
    <div id="enb" hidden><label for="en">Seu nome</label><input id="en" autocomplete="name" maxlength="40"></div>
    <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></div>
    <div><label for="es">Senha</label><input id="es" type="password" autocomplete="current-password"></div>
-   <div class="acts" style="margin:0"><button class="btn" id="eg" style="margin:0">Entrar</button><button type="button" class="lite" id="esw">Criar conta</button><button type="button" class="lite" id="ef0">Esqueci a senha</button></div></form><p class="err" id="lerr" role="alert" hidden style="margin-top:12px;max-width:56ch"></p></div>
+   <div class="acts" style="margin:0"><button class="btn" id="eg" style="margin:0">Entrar</button><button type="button" class="lite" id="esw">Criar conta</button><button type="button" class="lite" id="ef0">Esqueci a senha</button></div></form>
+  <p class="sub" style="font-size:14px;margin-top:16px;max-width:56ch">Ao entrar ou criar a conta, você confirma que tem 18 anos ou mais e concorda com os <a href="termos.html" target="_blank" rel="noopener" style="color:inherit">Termos de uso</a>. Veja como cuidamos dos seus dados na <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidade</a>.</p><p class="err" id="lerr" role="alert" hidden style="margin-top:12px;max-width:56ch"></p></div>
  <div id="in" hidden><p style="margin:0;font-size:20px;font-weight:800" id="who"></p><p class="sub" id="mail"></p><p id="sync" style="margin:10px 0 0"></p><div class="acts"><button class="lite" id="logout">Sair da conta</button><button class="lite" id="wipe">Apagar conta e dados</button></div>
   <div class="note" id="sure" hidden style="margin-top:12px;max-width:560px"><span>Isso apaga de vez seus pacotes, receitas, diário e fotos. Não dá para desfazer.<input id="wp" type="password" autocomplete="current-password" aria-label="Sua senha" placeholder="Digite sua senha para confirmar" hidden style="width:100%;min-height:48px;margin-top:10px;padding:0 12px;border-radius:12px;background:var(--bg)"></span><button class="lite" id="wipe2">Apagar tudo</button><button class="lite" id="wipe0">Manter</button></div></div>
  <form class="form" id="of" novalidate style="margin-top:32px;max-width:480px"><h3 style="margin:0;font-size:20px">O que você está achando?</h3><p class="sub">O app está em teste e é gratuito. Sua opinião decide o que melhorar.</p>
@@ -137,12 +139,12 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
   <div><label for="ot">O que falta, o que atrapalha, o que você gosta</label><textarea id="ot" maxlength="1000"></textarea></div>
   <label style="display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px"><input type="checkbox" id="oe" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--coffee)">Podem me responder por e-mail</label>
   <div class="acts" style="margin:0"><button class="btn" style="margin:0">Enviar opinião</button></div></form>
- <label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:20px;max-width:56ch"><input type="checkbox" id="md" style="width:22px;height:22px;flex:none;accent-color:var(--coffee)">Ajudar o teste enviando em quais dias usei e quantos preparos fiz</label>
- <a class="lite" id="pl" href="#painel" hidden style="display:none;align-items:center;margin-top:12px;color:var(--ink);text-decoration:none">Painel do teste</a>
- <p class="sub" style="font-size:14px;margin-top:24px;max-width:60ch">Guardamos seu nome, seu e-mail e o que você registra aqui. Outros usuários não veem seus dados. Quem administra o app consegue vê-los no painel do banco. Os dados de uso vão sem seu nome, e você pode desligar acima. O app também funciona sem conta, mas aí tudo fica só neste aparelho.</p>
+ <label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:20px;max-width:56ch"><input type="checkbox" id="md" style="width:22px;height:22px;flex:none;accent-color:var(--coffee)">Ajudar o teste enviando meu nome, e-mail, os dias em que usei e quantos preparos fiz</label>
+ <p class="sub" style="font-size:14px;margin-top:24px;max-width:60ch">Guardamos seu nome, seu e-mail e o que você registra aqui. Outros usuários não veem seus dados. Quem administra o app consegue vê-los no painel do banco. O envio de dados de uso é opcional: ao desligar acima, eles são apagados. O app também funciona sem conta, mas aí tudo fica só neste aparelho. Para levar seus dados, use Salvar cópia no Diário.</p>
+ <p class="sub" style="font-size:14px;margin-top:12px"><a href="termos.html" target="_blank" rel="noopener" style="color:inherit">Termos de uso</a> · <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidade</a></p>
  <p class="sub" style="font-size:14px;margin-top:12px" id="ver"></p>
 </section>
-<section class="view" id="v-painel" hidden><h2>Painel do teste</h2><p class="sub" id="pmsg"></p><div class="list" id="pn" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div><h3 id="po" style="margin:28px 0 0;font-size:20px" hidden>Opiniões</h3><div class="list" id="pl2" style="margin-top:12px"></div></section>
+<section class="view" id="v-painel" hidden><h2>Administração</h2><p class="sub" id="pmsg"></p><div class="list" id="pn" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div><h3 id="pq" style="margin:28px 0 0;font-size:20px" hidden>Pessoas</h3><div class="list" id="pp" style="margin-top:12px"></div><h3 id="po" style="margin:28px 0 0;font-size:20px" hidden>Opiniões</h3><div class="list" id="pl2" style="margin-top:12px"></div></section>
 <section class="view" id="v-receitas" hidden>
  <div id="rl"><h2>Minhas receitas</h2><p class="sub">Crie sua extração com os seus tempos e pesos. Ela aparece junto dos outros métodos no Preparo.</p><button class="btn" id="rnew">Criar minha extração</button><div class="list" id="rlist"></div></div>
  <form class="form" id="rf" hidden novalidate><h2 id="rt">Nova extração</h2>
@@ -211,7 +213,7 @@ const METHODS=[
  {id:"aeropress",name:"AeroPress",ratio:14,bloom:2,pours:[[30,1]],acts:[[90,"Pressionar","Pressione devagar"]],press:true,end:120,temp:88,grind:"Média-fina"},
  {id:"kalita",name:"Kalita",ratio:16,bloom:2,pours:[[45,.4],[75,.7],[105,1]],end:195,drip:true,temp:93,grind:"Média"},
  {id:"chemex",name:"Chemex",ratio:16,bloom:2,pours:[[45,.6],[105,1]],end:270,drip:true,temp:94,grind:"Média-grossa"}];
-const VERSAO="28/12/2026, versão 4";
+const VERSAO="28/12/2026, versão 5";
 const LIM={g:[8,60],r:[6,20],tp:[70,100]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},temps:{},clicks:{},hints:{},done:0,sound:true,run:null};
@@ -332,8 +334,8 @@ function advise(x){const m=all().find(m=>m.id===x.method),t=x.tp??m?.temp??93,r=
  if(x.gosto==="fraco")return r-1>=6?{r:+(r-1).toFixed(1),txt:a+`fraco. Use menos água: proporção 1:${num(r-1)}.`}:{txt:a+"fraco. Moa um ponto mais fino."};
  if(x.gosto==="forte")return r+1<=20?{r:+(r+1).toFixed(1),txt:a+`forte demais. Use mais água: proporção 1:${num(r+1)}.`}:{txt:a+"forte demais. Use menos café."};
  return null}
-const count=c=>{if(!cloud||S.medir===false||!window.Nuvem?.contar)return;const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-");Promise.resolve(Nuvem.contar(k,c,VERSAO)).catch(()=>{});return k};
-function opened(){const d=new Date().toDateString();if(cloud&&S.dia!==d+cloud.uid){S.dia=d+cloud.uid;save();count("abriu")}}
+const count=c=>{if(!cloud||S.medir===false||S.aceite!==cloud.uid||!window.Nuvem?.contar)return;const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-");Promise.resolve(Nuvem.contar(k,c,VERSAO,{nome:cloud.nome||"",email:cloud.email||"",aceite:"politica 28/12/2026"})).catch(()=>{});return k};
+function opened(){$("aviso").hidden=!cloud||S.medir===false||S.aceite===cloud.uid;const d=new Date().toDateString();if(cloud&&S.aceite===cloud.uid&&S.medir!==false&&S.dia!==d+cloud.uid){S.dia=d+cloud.uid;save();count("abriu")}}
 // Ajustes (temperatura, proporção, moedor) também vão para a conta
 const AJ=["method","g","ratios","temps","clicks","hints","pack"];let ajT;
 function pushAj(){if(!cloud)return;clearTimeout(ajT);ajT=setTimeout(()=>{if(!cloud)return;const x={id:"geral",em:S.em};AJ.forEach(k=>x[k]=S[k]??"");Nuvem.put("ajustes",x).catch(()=>{})},1500)}
@@ -505,18 +507,28 @@ $("skip").onclick=()=>{flag("-semconta",true);says("");hello();scrollTo({top:0})
 let nota=0;
 const rateO=()=>$("os").querySelectorAll("label").forEach((l,i)=>l.classList.toggle("on",i<nota));
 $("os").insertAdjacentHTML("beforeend",[1,2,3,4,5].map(n=>`<label><input type="radio" name="nota" id="nota${n}" value="${n}" aria-label="${n} de 5">★</label>`).join(""));$("os").onchange=e=>{nota=+e.target.value;rateO()};
-$("md").onchange=e=>{S.medir=e.target.checked;save()};
+const measure=on=>{S.medir=on;S.aceite=on&&cloud?cloud.uid:"";S.dia="";save();$("md").checked=on;if(cloud){if(on)opened();else{$("aviso").hidden=true;Promise.resolve(Nuvem.semUso?.()).catch(()=>{});toast("Envio desligado. Seus dados de uso foram apagados.")}}};
+$("md").onchange=e=>measure(e.target.checked);$("avok").onclick=()=>measure(true);$("avno").onclick=()=>measure(false);
+// Área do administrador
+let admin=false;
+async function who(){const u=cloud?.uid;admin=false;$("adm").hidden=true;if(!u||!Nuvem.souAdmin)return;if(await Nuvem.bloqueado?.())toast("Sua conta está suspensa: você pode ver, copiar e apagar seus dados, mas não salvar novos.");const y=await Nuvem.souAdmin();if(cloud?.uid===u){admin=y;$("adm").hidden=!y}}
+$("pp").onclick=async e=>{const b=e.target.closest("[data-b]");if(!b)return;const sim=b.dataset.b==="1",nome=b.dataset.n;
+ if(sim&&b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar bloqueio";setTimeout(()=>{if(b.isConnected){b.dataset.ok="";b.textContent="Bloquear"}},5000);return}
+ b.disabled=true;try{await Nuvem.bloquear(b.dataset.u,sim,nome);toast(sim?`${nome} não consegue mais salvar no app.`:`${nome} voltou a usar normalmente.`);drawP()}catch{b.disabled=false;toast("Não foi possível mudar o acesso. Confira a internet e as regras.")}};
 $("of").onsubmit=async e=>{e.preventDefault();const texto=$("ot").value.trim();if(!nota&&!texto)return toast("Dê uma nota ou escreva sua opinião.");if(!cloud)return toast("Entre na sua conta para enviar a opinião.");const b=e.submitter||$("of").querySelector(".btn");b.disabled=true;
  try{await Promise.race([Nuvem.opinar({nota,texto,versao:VERSAO,email:$("oe").checked?cloud.email:""}),new Promise((_,no)=>setTimeout(no,12000))]);$("ot").value="";nota=0;$("os").querySelectorAll("input").forEach(i=>i.checked=false);rateO();toast("Obrigado! Sua opinião foi enviada.")}catch{toast("Não foi possível enviar agora. Tente de novo mais tarde.")}b.disabled=false};
-async function drawP(){const m=$("pmsg");$("pn").innerHTML=$("pl2").innerHTML="";$("po").hidden=true;if(!cloud){m.textContent="Entre com a conta de quem administra o app.";return}m.textContent="Carregando";
- try{const{uso:U,opinioes:O}=await Nuvem.painel();S.admin=true;save();const ago=n=>{const d=new Date(Date.now()-n*864e5);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,"0")).join("-")},days=u=>Object.keys(u.dias||{}),brews=u=>Object.values(u.dias||{}).reduce((a,d)=>a+(d.inicio||0),0),wk=[0,1,2,3].map(w=>U.filter(u=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w))).length),all4=U.filter(u=>[0,1,2,3].every(w=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w)))).length,ns=O.filter(o=>o.nota);
-  m.textContent="Conta só quem entrou com conta e deixou o envio de uso ligado.";
+async function drawP(){const m=$("pmsg");$("pn").innerHTML=$("pl2").innerHTML=$("pp").innerHTML="";$("po").hidden=$("pq").hidden=true;if(!cloud){m.textContent="Entre com a conta de quem administra o app.";return}m.textContent="Carregando";
+ try{const{uso:U,opinioes:O,bloqueados:B=[]}=await Nuvem.painel();const ago=n=>{const d=new Date(Date.now()-n*864e5);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,"0")).join("-")},days=u=>Object.keys(u.dias||{}),brews=u=>Object.values(u.dias||{}).reduce((a,d)=>a+(d.inicio||0),0),wk=[0,1,2,3].map(w=>U.filter(u=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w))).length),all4=U.filter(u=>[0,1,2,3].every(w=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w)))).length,ns=O.filter(o=>o.nota);
+  m.textContent="Aparece aqui quem entrou com conta e aceitou enviar os dados de uso.";
   $("pn").innerHTML=[[U.length,"pessoas no teste"],[wk[0],"usaram nos últimos 7 dias"],[wk[1],"usaram na semana anterior"],[all4,"usaram nas 4 últimas semanas"],[U.reduce((a,u)=>a+brews(u),0),"preparos iniciados"],[ns.length?num(ns.reduce((a,o)=>a+o.nota,0)/ns.length):"0","nota média"]].map(([a,b])=>`<div class="card"><p class="left" style="margin:0!important">${esc(a)}</p><p class="sub">${b}</p></div>`).join("");
+  const blk=new Set(B.map(b=>b.uid)),lastOf=u=>days(u).sort().at(-1)||"",when=d=>!d?"sem uso ainda":d>=ago(0)?"hoje":d===ago(1)?"ontem":day(d).toLocaleDateString("pt-BR",{day:"numeric",month:"long"}),row=(uid,n,mail,txt)=>`<article class="card${blk.has(uid)?" off":""}"><h3>${esc(n)}</h3>${mail&&mail!==n?`<p class="sub">${esc(mail)}</p>`:""}<p>${txt}</p>${uid===cloud.uid?'<p class="sub">Você</p>':`<div class="acts"><button class="lite" data-b="${blk.has(uid)?0:1}" data-u="${esc(uid)}" data-n="${esc(n)}">${blk.has(uid)?"Desbloquear":"Bloquear"}</button></div>`}</article>`;
+  $("pq").hidden=!U.length&&!B.length;
+  $("pp").innerHTML=U.sort((a,b)=>lastOf(b)<lastOf(a)?-1:1).map(u=>row(u.uid,u.nome||u.email||"Sem nome",u.email,`${blk.has(u.uid)?"Bloqueado. ":""}Último uso: ${when(lastOf(u))}. ${preps(brews(u))} em ${days(u).length===1?"1 dia":days(u).length+" dias"}.`)).join("")+B.filter(b=>!U.some(u=>u.uid===b.uid)).map(b=>row(b.uid,b.nome||"Sem nome","","Bloqueado.")).join("");
   $("po").hidden=!O.length;$("pl2").innerHTML=O.map(o=>`<article class="card">${o.nota?`<p class="rate" style="margin:0">${"★".repeat(clamp(Math.round(+o.nota)||0,[0,5]))}</p>`:""}<p>${esc(o.texto)}</p><p class="sub">${o.em?new Date(o.em).toLocaleDateString("pt-BR"):""}${o.email?", "+esc(o.email):""}</p></article>`).join("")
- }catch(e){m.textContent=e?.code==="permission-denied"?"Só quem administra o app vê este painel. Se é você, confira as regras do Firestore e o seu e-mail nelas.":"Não foi possível carregar. Confira a internet."}}
+ }catch(e){m.textContent=e?.code==="permission-denied"?"Só quem administra o app vê este painel. Se é você, confira se as regras novas foram publicadas com o seu e-mail.":"Não foi possível carregar. Confira a internet."}}
 // Conta
 let offCloud=null,mine=[];
-function drawMe(){$("md").checked=S.medir!==false;$("out").hidden=!!cloud;$("in").hidden=!cloud;$("sure").hidden=true;if(cloud){$("who").textContent=cloud.nome||cloud.email;$("mail").textContent=cloud.nome?cloud.email:"";$("pl").style.display=S.admin?"inline-flex":"none";$("sync").textContent=fromCache?"Mostrando o que está neste aparelho. Seus dados sobem quando a internet voltar.":"Tudo guardado na sua conta."}
+function drawMe(){$("md").checked=S.medir!==false&&(!cloud||S.aceite===cloud.uid);$("out").hidden=!!cloud;$("in").hidden=!cloud;$("sure").hidden=true;if(cloud){$("who").textContent=cloud.nome||cloud.email;$("mail").textContent=cloud.nome?cloud.email:"";$("sync").textContent=fromCache?"Mostrando o que está neste aparelho. Seus dados sobem quando a internet voltar.":"Tudo guardado na sua conta."}
  const m=$("me");m.classList.toggle("in",!!cloud);if(cloud)m.textContent=(cloud.nome||cloud.email||"?").trim()[0].toUpperCase()}
 async function pending(){mine=[];if(cloud)for(const k of KINDS)try{(await local.all(k)).forEach(x=>mine.push([k,x]))}catch{}$("mig").hidden=!mine.length;$("mig").firstChild.textContent=mine.length===1?"Há 1 item neste aparelho fora da sua conta.":`Há ${mine.length} itens neste aparelho fora da sua conta.`}
 $("mig").querySelector("button").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent="Enviando";try{for(const[k,x]of mine){await Promise.race([Nuvem.put(k,x),new Promise((_,no)=>setTimeout(no,20000))]);await local.del(k,x.id)}toast("Pronto, está tudo na sua conta.")}catch{toast("Não consegui enviar tudo. O que falta continua neste aparelho.")}b.disabled=false;b.textContent="Levar para a conta";pending()};
@@ -536,8 +548,8 @@ const forget=()=>{S={...S,pack:"",run:null,use:null,last:null};draft(null);save(
 $("logout").onclick=async()=>{if(!navigator.onLine)return toast("Conecte-se à internet para sair sem perder nada.");try{await Nuvem.sair();forget()}catch{toast("Ainda há dados subindo. Tente sair de novo em instantes.")}};
 $("wipe").onclick=()=>{$("wp").value="";$("wp").hidden=!cloud?.senha;$("sure").hidden=false};$("wipe0").onclick=()=>$("sure").hidden=true;
 $("wipe2").onclick=()=>{if(cloud.senha&&!$("wp").value)return toast("Digite sua senha para confirmar.");offCloud?.();Nuvem.apagarTudo(cloud.senha?$("wp").value:undefined).then(forget,e=>{toast(e?.code?why(e):"Não foi possível apagar tudo. Tente de novo.");listen()})};
-function listen(){offCloud?.();offCloud=Nuvem.assistir((k,list,cache)=>{fromCache=cache;got(k,list);if(!$("v-conta").hidden)drawMe()},()=>toast("O banco recusou o acesso. Confira as regras do Firestore."))}
-function connect(){Nuvem.ouvir(u=>{const was=cloud;cloud=u;known=true;if(u){flag("-entrou",true);flag("-semconta",false)}if(u&&was?.uid!==u.uid){R=[];D=[];K=[];listen()}if(!u){offCloud?.();offCloud=null;load()}drawMe();draw();route();pending();if(u&&!$("hello").hidden&&$("rf").hidden)show("preparo");opened();hello()})}
+function listen(){offCloud?.();offCloud=Nuvem.assistir((k,list,cache)=>{fromCache=cache;got(k,list);if(!$("v-conta").hidden)drawMe()},()=>{toast("O banco recusou o acesso. Tente de novo mais tarde.")})}
+function connect(){Nuvem.ouvir(u=>{const was=cloud;cloud=u;known=true;if(u){flag("-entrou",true);flag("-semconta",false)}if(u&&was?.uid!==u.uid){R=[];D=[];K=[];listen()}if(!u){offCloud?.();offCloud=null;load()}drawMe();draw();route();pending();if(u&&!$("hello").hidden&&$("rf").hidden)show("preparo");opened();who();hello()})}
 // Versão: confere ao abrir e ao voltar, e troca sozinha quando não há preparo nem formulário aberto
 $("ver").textContent="App de "+VERSAO;
 let asked=0;

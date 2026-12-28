@@ -1,23 +1,36 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function eu(uid) {
+    function dono(uid) {
       return request.auth != null && request.auth.uid == uid;
+    }
+    function logado() {
+      return request.auth != null
+             && !exists(/databases/$(database)/documents/bloqueados/$(request.auth.uid));
+    }
+    function eu(uid) {
+      return logado() && request.auth.uid == uid;
     }
     function admin() {
       return request.auth != null
              && request.auth.token.email_verified == true
-             && request.auth.token.email == 'SEU_EMAIL_AQUI';
+             && request.auth.token.email in ['SEU_EMAIL_AQUI'];
     }
     match /pessoas/{uid}/{documento=**} {
-      allow read, write: if eu(uid);
+      allow read, delete: if dono(uid);
+      allow create, update: if eu(uid);
     }
     match /uso/{uid} {
       allow read: if admin();
-      allow create, update, delete: if eu(uid);
+      allow delete: if dono(uid);
+      allow create, update: if eu(uid);
+    }
+    match /bloqueados/{uid} {
+      allow get: if dono(uid);
+      allow read, write: if admin();
     }
     match /opinioes/{id} {
-      allow create: if request.auth != null
+      allow create: if logado()
                     && request.resource.data.keys().hasOnly(['nota', 'texto', 'versao', 'email', 'em'])
                     && request.resource.data.nota is int
                     && request.resource.data.nota >= 0

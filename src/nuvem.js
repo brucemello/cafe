@@ -3,7 +3,7 @@
 // A apiKey só identifica o projeto. Quem protege os dados são as regras em firestore.rules.
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, EmailAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential, signOut, deleteUser, onAuthStateChanged } from "firebase/auth";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove, onSnapshot, getDocs, increment, serverTimestamp, query, orderBy, limit, terminate, clearIndexedDbPersistence, waitForPendingWrites } from "firebase/firestore";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove, onSnapshot, getDocs, getDocsFromServer, getDoc, increment, serverTimestamp, query, orderBy, limit, terminate, clearIndexedDbPersistence, waitForPendingWrites } from "firebase/firestore";
 
 const app = initializeApp({
   apiKey: "AIzaSyDVJAtHrVrRwcAHE_b6IAfH6Upfp1hqzWo",
@@ -41,12 +41,17 @@ window.Nuvem = {
   put: (kind, { id, ...x }) => setDoc(ref(kind, id), x),
   del: (kind, id) => deleteDoc(ref(kind, id)),
   uso: (id, u, add) => updateDoc(ref("pacotes", id), { usos: add ? arrayUnion(u) : arrayRemove(u) }),
-  // Fase de teste: em que dias o app foi usado e quantos preparos, sem nome nem e-mail
-  contar: (dia, campo, versao) => setDoc(doc(db, "uso", auth.currentUser.uid), { ultimo: serverTimestamp(), versao, dias: { [dia]: { [campo]: increment(1) } } }, { merge: true }),
+  // Fase de teste: em que dias o app foi usado e quantos preparos. quem = {nome, email}, só depois do aceite
+  contar: (dia, campo, versao, quem) => setDoc(doc(db, "uso", auth.currentUser.uid), { ultimo: serverTimestamp(), versao, ...quem, dias: { [dia]: { [campo]: increment(1) } } }, { merge: true }),
   opinar: o => setDoc(doc(collection(db, "opinioes")), { ...o, em: serverTimestamp() }),
+  semUso: () => deleteDoc(doc(db, "uso", auth.currentUser.uid)),
+  // Quem decide é a regra do banco: só o administrador consegue ler esta coleção
+  souAdmin: () => getDocsFromServer(query(collection(db, "uso"), limit(1))).then(() => true, () => false),
+  bloqueado: () => getDoc(doc(db, "bloqueados", auth.currentUser.uid)).then(d => d.exists(), () => false),
+  bloquear: (uid, sim, nome) => sim ? setDoc(doc(db, "bloqueados", uid), { em: serverTimestamp(), nome }) : deleteDoc(doc(db, "bloqueados", uid)),
   async painel() {
-    const [u, o] = await Promise.all([getDocs(collection(db, "uso")), getDocs(query(collection(db, "opinioes"), orderBy("em", "desc"), limit(50)))]);
-    return { uso: u.docs.map(d => d.data()), opinioes: o.docs.map(d => ({ ...d.data(), em: d.data().em?.toMillis?.() || 0 })) };
+    const [u, b, o] = await Promise.all([getDocs(collection(db, "uso")), getDocs(collection(db, "bloqueados")), getDocs(query(collection(db, "opinioes"), orderBy("em", "desc"), limit(50)))]);
+    return { uso: u.docs.map(d => ({ ...d.data(), uid: d.id })), bloqueados: b.docs.map(d => ({ uid: d.id, nome: d.data().nome || "" })), opinioes: o.docs.map(d => ({ ...d.data(), em: d.data().em?.toMillis?.() || 0 })) };
   },
   async apagarTudo(senha) {
     const u = auth.currentUser;
