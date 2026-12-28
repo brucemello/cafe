@@ -169,6 +169,19 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 #tn{margin-right:auto!important;color:var(--gray);font-size:15px}
 </style>
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div id="hole"></div><div id="tip-card" tabindex="-1"><button id="tq" aria-label="Fechar tutorial">×</button><h2 id="tt"></h2><p id="tx" aria-live="polite"></p><div class="end"><p id="tn"></p><button class="lite" id="tb"></button><button class="btn" id="tg"></button></div></div></div>
+<style>
+#hello{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+#hello .hi{background:var(--field);color:#fff;padding:max(28px,env(safe-area-inset-top,0px)) 20px 24px;display:flex;align-items:center;gap:18px}
+#hello .hi svg{width:84px;flex:none}#hello .hi p{margin:0;font-size:30px;line-height:1.05;font-weight:800}#hello .hi span{display:block;margin-top:8px;font-size:16px;line-height:1.35;font-weight:400}
+#slot{padding:24px 20px 0;max-width:480px;margin:auto}#hello .no{max-width:480px;margin:auto;padding:20px 20px 40px}#hello .no .sub{font-size:14px;margin-top:6px}
+#hello #login{width:100%}
+@media(min-width:760px){#hello{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr}#hello[hidden]{display:none}#hello .hi{grid-row:1/-1;flex-direction:column;justify-content:center;text-align:center}#hello .hi svg{width:200px}#slot{grid-area:2/2;width:100%}#hello .no{grid-area:3/2;width:100%}}
+</style>
+<div id="hello" role="dialog" aria-modal="true" aria-label="Boas-vindas" hidden>
+ <div class="hi"><svg viewBox="0 0 100 150" aria-hidden="true"><path d="M75 64C99 61 99 120 79 120" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><path d="M20 42H62L80 141Q82 150 73 150H9Q0 150 2 141Z" fill="#fff" fill-opacity=".28"/><path d="M14 74H68L80 141Q82 150 73 150H9Q0 150 2 141Z" fill="#35160c"/><path d="M8 0H74L52 28H66V36H16V28H30Z" fill="#fff"/></svg><p>Boas-vindas ao Extração de café<span>Receitas com cronômetro, controle do pacote e um diário dos seus cafés.</span></p></div>
+ <div id="slot"></div>
+ <div class="no"><button class="lite" id="skip">Usar sem conta</button><p class="sub">Tudo funciona, mas seus registros ficam só neste aparelho. Você pode entrar depois pelo ícone de pessoa.</p></div>
+</div>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 <script>{
 // Mesmas receitas e contas do widget "Extração de Café": mudou aqui, muda lá.
@@ -398,6 +411,15 @@ $("klist").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const x
 $("klist").onsubmit=e=>{e.preventDefault();const x=K.find(o=>o.id===e.target.dataset.id),v=Math.round(+$("adjv").value);if(!x||$("adjv").value===""||!(v>=0&&v<=5000))return toast("Informe o peso em gramas.");adj=null;put("pacotes",{...x,base:v,baseAt:Date.now()});toast("Peso acertado.",()=>put("pacotes",x))};
 $("kp").onchange=e=>{const v=e.target.value;e.target.blur();if(v==="+"){seen="";draw();openK()}else{S.pack=v;change()}};
 
+// Boas-vindas: pede o login até a pessoa entrar ou escolher usar sem conta
+const flag=(k,v)=>{try{if(v===undefined)return !!localStorage.getItem(KEY+k);v?localStorage.setItem(KEY+k,"1"):localStorage.removeItem(KEY+k)}catch{}return false};
+let known=false;
+function hello(){
+ const on=!cloud&&!flag("-semconta")&&(known||!flag("-entrou")),h=$("hello");if(on===!h.hidden)return;
+ if(on)$("slot").append($("out"));else $("in").before($("out"));
+ h.hidden=!on;document.body.style.overflow=on?"hidden":"";rest(on);if(!on)firstTour();
+}
+$("skip").onclick=()=>{flag("-semconta",true);says("");hello();scrollTo({top:0})};
 // Conta
 let offCloud=null,mine=[];
 function drawMe(){$("out").hidden=!!cloud;$("in").hidden=!cloud;$("sure").hidden=true;if(cloud){$("who").textContent=cloud.nome||cloud.email;$("mail").textContent=cloud.nome?cloud.email:"";$("sync").textContent=fromCache?"Mostrando o que está neste aparelho. Seus dados sobem quando a internet voltar.":"Tudo guardado na sua conta."}
@@ -416,12 +438,12 @@ $("ef").onsubmit=async e=>{e.preventDefault();const m=$("em").value.trim(),p=$("
  b.disabled=false;b.textContent=l};
 $("ef0").onclick=async()=>{const m=$("em").value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){says("Digite seu e-mail acima e toque de novo em Esqueci a senha.");return $("em").focus()}
  try{await Nuvem.esqueci(m);says("");toast("Se houver uma conta com esse e-mail, você vai receber um link para criar outra senha. Olhe também o spam.")}catch(x){says(why(x))}};
-const forget=()=>{S={...S,pack:"",run:null,use:null,last:null};draft(null);save();location.hash="";location.reload()};
+const forget=()=>{S={...S,pack:"",run:null,use:null,last:null};draft(null);save();flag("-entrou",false);flag("-semconta",false);location.hash="";location.reload()};
 $("logout").onclick=async()=>{if(!navigator.onLine)return toast("Conecte-se à internet para sair sem perder nada.");try{await Nuvem.sair();forget()}catch{toast("Ainda há dados subindo. Tente sair de novo em instantes.")}};
 $("wipe").onclick=()=>{$("wp").value="";$("wp").hidden=!cloud?.senha;$("sure").hidden=false};$("wipe0").onclick=()=>$("sure").hidden=true;
 $("wipe2").onclick=()=>{if(cloud.senha&&!$("wp").value)return toast("Digite sua senha para confirmar.");offCloud?.();Nuvem.apagarTudo(cloud.senha?$("wp").value:undefined).then(forget,e=>{toast(e?.code?why(e):"Não foi possível apagar tudo. Tente de novo.");listen()})};
 function listen(){offCloud?.();offCloud=Nuvem.assistir((k,list,cache)=>{fromCache=cache;got(k,list);if(!$("v-conta").hidden)drawMe()},()=>toast("O banco recusou o acesso. Confira as regras do Firestore."))}
-function connect(){Nuvem.ouvir(u=>{const was=cloud;cloud=u;if(u&&was?.uid!==u.uid){R=[];D=[];K=[];listen()}if(!u){offCloud?.();offCloud=null;load()}drawMe();draw();route();pending()})}
+function connect(){Nuvem.ouvir(u=>{const was=cloud;cloud=u;known=true;if(u){flag("-entrou",true);flag("-semconta",false)}if(u&&was?.uid!==u.uid){R=[];D=[];K=[];listen()}if(!u){offCloud?.();offCloud=null;load()}drawMe();draw();route();pending();if(u&&!$("hello").hidden)show("preparo");hello()})}
 window.Nuvem?connect():addEventListener("nuvem",connect,{once:true});
 load();
 
@@ -464,7 +486,7 @@ $("tq").onclick=()=>endTour();$("tg").onclick=()=>at===TOUR.length-1?endTour():s
 addEventListener("resize",place);addEventListener("scroll",place,{passive:true});
 document.addEventListener("keydown",e=>{if(at<0)return;if(e.key==="Escape")endTour();if(e.key==="ArrowRight")$("tg").click();if(e.key==="ArrowLeft"&&at)step(at-1,-1);if(e.key==="Tab"){const f=[$("tb"),$("tg"),$("tq")].filter(b=>!b.hidden),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1)+f.length)%f.length].focus()}});
 drawMe();route();
-let first=true;try{first=!localStorage.getItem(KEY+"-tutorial")}catch{first=false}
-if(first&&!S.run&&!location.hash)setTimeout(startTour,400);
+function firstTour(){let first=true;try{first=!localStorage.getItem(KEY+"-tutorial")}catch{first=false}if(first&&!S.run&&(!location.hash||location.hash==="#preparo"))setTimeout(()=>{if($("hello").hidden&&at<0)startTour()},400)}
+hello();if($("hello").hidden)firstTour();
 draw();setInterval(draw,200);
 }</script></body></html>
