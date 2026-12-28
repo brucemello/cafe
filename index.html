@@ -62,7 +62,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
   </div>
   <div id="kbox"><label for="kp">Pacote em uso</label><select id="kp"></select><p id="kinfo" class="sub"></p></div>
  </div>
- <div id="run" hidden><p class="sub" id="what"></p><div id="clock" role="timer">0:00</div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><div class="track"><i id="prog"></i></div><button class="btn" id="reg" hidden>Registrar este café</button></div>
+ <div id="run" hidden><p class="sub" id="what"></p><div id="clock" role="timer">0:00</div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><div class="track"><i id="prog"></i></div><button class="lite" id="ss" style="margin-top:12px" hidden></button><button class="btn" id="reg" hidden>Registrar este café</button></div>
 </section>
 <style>
 #jar{width:100%;max-height:62vh;display:block}#jar path{transition:opacity 1.2s}
@@ -127,6 +127,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
  <div id="in" hidden><p style="margin:0;font-size:20px;font-weight:800" id="who"></p><p class="sub" id="mail"></p><p id="sync" style="margin:10px 0 0"></p><div class="acts"><button class="lite" id="logout">Sair da conta</button><button class="lite" id="wipe">Apagar conta e dados</button></div>
   <div class="note" id="sure" hidden style="margin-top:12px;max-width:560px"><span>Isso apaga de vez seus pacotes, receitas, diário e fotos. Não dá para desfazer.<input id="wp" type="password" autocomplete="current-password" aria-label="Sua senha" placeholder="Digite sua senha para confirmar" hidden style="width:100%;min-height:48px;margin-top:10px;padding:0 12px;border-radius:12px;background:var(--bg)"></span><button class="lite" id="wipe2">Apagar tudo</button><button class="lite" id="wipe0">Manter</button></div></div>
  <p class="sub" style="font-size:14px;margin-top:24px;max-width:60ch">Guardamos seu nome, seu e-mail e o que você registra aqui. Outros usuários não veem seus dados. Quem administra o app consegue vê-los no painel do banco. O app também funciona sem conta, mas aí tudo fica só neste aparelho.</p>
+ <p class="sub" style="font-size:14px;margin-top:12px" id="ver"></p>
 </section>
 <section class="view" id="v-receitas" hidden>
  <div id="rl"><h2>Minhas receitas</h2><p class="sub">Crie sua extração com os seus tempos e pesos. Ela aparece junto dos outros métodos no Preparo.</p><button class="btn" id="rnew">Criar minha extração</button><div class="list" id="rlist"></div></div>
@@ -195,6 +196,7 @@ const METHODS=[
  {id:"aeropress",name:"AeroPress",ratio:14,bloom:2,pours:[[30,1]],acts:[[90,"Pressionar","Pressione devagar"]],press:true,end:120,temp:88,grind:"Média-fina"},
  {id:"kalita",name:"Kalita",ratio:16,bloom:2,pours:[[45,.4],[75,.7],[105,1]],end:195,drip:true,temp:93,grind:"Média"},
  {id:"chemex",name:"Chemex",ratio:16,bloom:2,pours:[[45,.6],[105,1]],end:270,drip:true,temp:94,grind:"Média-grossa"}];
+const VERSAO="28/12/2026, versão 3";
 const LIM={g:[8,60],r:[6,20]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},sound:true,run:null};
@@ -240,7 +242,7 @@ function draw(){
   const x=p.steps[f.now];$("order").textContent=on?(x.say||`Despeje até ${x.w} g`):f.is==="ready"?"Pronto, pode servir":"";
   $("go").textContent=on?"Parar":f.is==="ready"?"Novo preparo":"Iniciar · "+clock(p.end);
  }
- if(on)follow(f.s);
+ if(on)follow(f.s);$("ss").hidden=!on;if(on){const m=!S.sound?"Som desligado. Toque aqui para ligar":sounding()?"Som tocando":"Som bloqueado. Toque aqui para ligar";if($("ss").textContent!==m)$("ss").textContent=m}
  if(!idle){$("clock").textContent=clock(Math.floor(f.s));$("prog").style.width=f.s/p.end*100+"%";
   const n=p.steps[f.now+1],left=Math.ceil((n?n.t:p.end)-f.s);$("next").textContent=on?(n?"Próximo passo em ":"Fim em ")+clock(left):"Extração de "+clock(p.end)}
 }
@@ -256,7 +258,15 @@ function wav(sec,list){
 }
 function beeps(p){const l=[[.05,880,.15]];p.steps.slice(1).forEach(x=>{[3,2,1].forEach(q=>l.push([x.t-q,620,.12]));l.push([x.t,880,.3],[x.t+.34,1175,.3],[x.t+.68,1175,.5])});[0,.4,.8].forEach(q=>l.push([p.end+q,1320,.32]));return l}
 const player=()=>{if(!au){au=new Audio();au.preload="auto";au.setAttribute("playsinline","")}return au};
-function hush(){if(au&&!au.paused)au.pause()}
+let how="",why0="",ac,nodes=[],try0=0;
+function hush(){try0++;how="";if(au&&!au.paused)au.pause();nodes.forEach(o=>{try{o.stop()}catch{}});nodes=[]}
+// Plano B: se a faixa não andar, os mesmos avisos saem pelo gerador de sons do navegador
+function planB(p,name){
+ why0=name;how="b";if(!ac)return;const go=()=>{if(how!=="b"||!S.run)return;nodes.forEach(o=>{try{o.stop()}catch{}});nodes=[];const t0=ac.currentTime-(Date.now()-S.run)/1000;
+  for(const[at,hz,len]of beeps(p)){const t=t0+at;if(t<ac.currentTime-.2)continue;const o=ac.createOscillator(),v=ac.createGain(),a=Math.max(t,ac.currentTime+.01);o.type="triangle";o.frequency.value=hz;v.gain.setValueAtTime(.0001,a);v.gain.exponentialRampToValueAtTime(.9,a+.01);v.gain.setValueAtTime(.9,a+len-.05);v.gain.exponentialRampToValueAtTime(.0001,a+len);o.connect(v).connect(ac.destination);o.start(a);o.stop(a+len+.02);nodes.push(o)}};
+ ac.state==="running"?go():ac.resume().then(go,()=>{});
+}
+const sounding=()=>how==="b"?ac?.state==="running":!!au&&!au.paused;
 // Precisa ser chamada dentro de um toque na tela, senão o navegador recusa
 function ring(){
  if(!S.sound||!S.run)return hush();
@@ -266,11 +276,15 @@ function ring(){
  if(k!==auFor){auFor=k;if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(wav(p.end+1.5,beeps(p)));a.src=auUrl}
  if(s>.3||a.currentTime>.3)a.currentTime=s;synced=Date.now();
  try{if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:p.m.name+", "+p.water+" g de água",artist:"Extração de café"})}catch{}
- a.play()?.catch(e=>{if(e?.name==="NotAllowedError"&&S.run)toast("Toque na tela para ligar o som.")});
+ // O gerador precisa nascer dentro do toque para servir de reserva
+ try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{})}catch{}
+ nodes.forEach(o=>{try{o.stop()}catch{}});nodes=[];how="a";const n=++try0,from=s,bad=name=>{if(n===try0&&S.run&&how==="a"){a.pause();planB(p,name)}};
+ a.play()?.catch(e=>bad(e?.name||"erro"));
+ setTimeout(()=>{if(a.error)bad("arquivo "+a.error.code);else if(a.paused||a.currentTime<from+.4)bad("parado")},1500);
 }
 // Confere a cada 4 s se o som anda junto com o cronômetro
-function follow(s){if(!au||au.paused||!S.sound||Date.now()-synced<4000)return;synced=Date.now();if(Math.abs(au.currentTime-s)>.4&&s<au.duration)au.currentTime=s}
-addEventListener("click",e=>{if(S.run&&S.sound&&(!au||au.paused)&&phase(plan()).is==="on"&&!e.target.closest?.("#snd,#go"))ring()});
+function follow(s){if(how!=="a"||!au||au.paused||!S.sound||Date.now()-synced<4000)return;synced=Date.now();if(Math.abs(au.currentTime-s)>.4&&s<au.duration)au.currentTime=s}
+addEventListener("click",e=>{if(S.run&&S.sound&&!sounding()&&phase(plan()).is==="on"&&!e.target.closest?.("#snd,#go,#ss"))ring()});
 async function awake(){try{if(S.run&&!document.hidden)lock=await navigator.wakeLock?.request("screen")}catch{}}
 // Pacotes: o que resta = última pesagem menos os usos depois dela
 const usos=x=>Array.isArray(x.usos)?x.usos.filter(u=>u&&Number.isFinite(u.g)&&Number.isFinite(u.at)):[];
@@ -298,6 +312,7 @@ for(const i of["g","r"]){
  $(i).onchange=e=>{if(e.target.value)set(i,+e.target.value);e.target.value=+plan()[i].toFixed(1)};
  $(i).onblur=e=>{e.target.value=+plan()[i].toFixed(1)};$(i).onfocus=e=>e.target.select();$(i).onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
 }
+$("ss").onclick=()=>{if(!S.sound){S.sound=true;change()}else if(sounding())toast("O som está saindo. Se não ouve, aumente o volume e veja se há fone ou caixa Bluetooth conectada.");ring()};
 $("snd").onclick=()=>{S.sound=!S.sound;change();if(S.run)return ring();hush();toast(S.sound?"Som ligado. Ouviu o aviso? Se não, aumente o volume do aparelho.":"Som desligado.");if(S.sound){auFor="";const a=player();if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(wav(1.4,[[.05,880,.3],[.39,1175,.3],[.73,1175,.5]]));a.src=auUrl;a.play()?.catch(()=>{})}};
 $("go").onclick=()=>{document.activeElement?.blur();if(S.run){stopRun();lock?.release?.();lock=null}else{S.run=Date.now();const p=plan();S.last={method:p.m.id,mname:p.m.name,g:p.g,r:+p.r.toFixed(1),water:p.water,end:p.end};const k=pack();S.use=null;if(k){const l=leftOf(k),u={id:"u"+S.run,at:S.run,g:p.g,m:p.m.name};S.use={id:k.id,u};S.last.name=k.nome;uso(k.id,u,true);if(l<p.g)toast(`O pacote tinha só ${l} g. Confira o peso em Pacotes.`)}awake();scrollTo({top:0})}change();ring()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(S.run){awake();ring()}}});
@@ -460,6 +475,11 @@ $("wipe").onclick=()=>{$("wp").value="";$("wp").hidden=!cloud?.senha;$("sure").h
 $("wipe2").onclick=()=>{if(cloud.senha&&!$("wp").value)return toast("Digite sua senha para confirmar.");offCloud?.();Nuvem.apagarTudo(cloud.senha?$("wp").value:undefined).then(forget,e=>{toast(e?.code?why(e):"Não foi possível apagar tudo. Tente de novo.");listen()})};
 function listen(){offCloud?.();offCloud=Nuvem.assistir((k,list,cache)=>{fromCache=cache;got(k,list);if(!$("v-conta").hidden)drawMe()},()=>toast("O banco recusou o acesso. Confira as regras do Firestore."))}
 function connect(){Nuvem.ouvir(u=>{const was=cloud;cloud=u;known=true;if(u){flag("-entrou",true);flag("-semconta",false)}if(u&&was?.uid!==u.uid){R=[];D=[];K=[];listen()}if(!u){offCloud?.();offCloud=null;load()}drawMe();draw();route();pending();if(u&&!$("hello").hidden)show("preparo");hello()})}
+// Versão: confere ao abrir e ao voltar, e troca sozinha quando não há preparo nem formulário aberto
+$("ver").textContent="App de "+VERSAO;
+let asked=0;
+async function update(){if(Date.now()-asked<60000||!navigator.onLine)return;asked=Date.now();try{const t=await(await fetch(location.pathname,{cache:"reload"})).text(),v=t.match(/const VERSAO="([^"]+)"/)?.[1];if(v&&v!==VERSAO&&!S.run&&at<0&&$("rf").hidden&&$("df").hidden&&$("kf").hidden&&!document.activeElement?.matches("input,textarea"))location.reload()}catch{}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)update()});setTimeout(update,2500);
 window.Nuvem?connect():addEventListener("nuvem",connect,{once:true});
 load();
 
