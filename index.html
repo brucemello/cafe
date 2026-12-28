@@ -22,14 +22,16 @@ header{padding:16px 16px 0;display:grid;gap:12px}main{display:grid;grid-template
 .bar{grid-area:go;position:sticky;bottom:0;background:var(--bg);padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:8px}
 @media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"top plan" "facts plan" "go plan";min-height:calc(100vh - 130px)}header,.view{padding-inline:clamp(24px,4vw,64px)!important}.top,.facts,.bar{padding-inline:clamp(24px,4vw,64px)}.bar{padding-bottom:32px}.plan{padding:40px clamp(24px,4vw,64px)}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script src="nuvem.js?v=1" defer></script></head><body>
 <style>
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--well);max-width:560px}
-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600}
+.ic{display:flex;gap:6px;flex:none}.ic .snd{width:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ink);text-decoration:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.ic .in{background:var(--coffee);color:var(--on);font-size:18px}
+.note{background:var(--well);border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.note span{flex:1 1 200px}.note .lite{background:var(--bg)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--well);max-width:560px}
+nav a{font-size:15px;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
-<header><div class="head"><h1>Extração de café</h1><div style="display:flex;gap:8px;flex:none"><button class="snd" id="snd" aria-pressed="true">Com som</button><button class="snd" id="help" aria-label="Como usar" title="Como usar" style="width:44px;padding:0;font-size:20px;font-weight:800">?</button></div></div>
-<nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#receitas">Receitas</a><a href="#diario">Diário</a></nav></header>
+<header><div class="head"><h1>Extração de café</h1><div class="ic"><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor" stroke="none"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="snd" id="help" aria-label="Como usar" title="Como usar">?</button><a class="snd" id="me" href="#conta" aria-label="Sua conta" title="Sua conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4.5 4-6 8-6s7 1.500 8 6"/></svg></a></div></div>
+<nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#pacotes">Pacotes</a><a href="#receitas">Receitas</a><a href="#diario">Diário</a></nav><div class="note" id="mig" hidden><span></span><button class="lite">Levar para a conta</button></div></header>
 <main id="v-preparo">
 <style>
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -39,13 +41,14 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 #m .new{background:none;box-shadow:inset 0 0 0 2px var(--well);font-weight:600}
 #m [aria-pressed=true]{background:var(--coffee);color:var(--on);font-weight:800}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.two label{display:block;color:var(--gray);font-size:15px;margin-bottom:4px}
+#kbox label,.two label{display:block;color:var(--gray);font-size:15px;margin-bottom:4px}
 .st{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
 .st button{height:44px;border-radius:50%;background:var(--well);font-size:24px;line-height:1;font-weight:600}
 .st button:disabled{opacity:.35;cursor:default}
 .val{display:flex;justify-content:center;align-items:baseline;font-weight:800;font-size:20px}
 .val input{width:2.2em;height:44px;padding:0;text-align:center;font-weight:800;border-radius:8px;appearance:textfield;-moz-appearance:textfield}
 .val input::-webkit-inner-spin-button{appearance:none}
+#kp{width:100%;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:var(--well);color:var(--ink);font:inherit;font-weight:600}#kinfo{margin-top:6px;font-size:15px}#kinfo.low{color:var(--cherry);font-weight:600}
 .sub{color:var(--gray);margin:0}#clock{font-size:clamp(76px,22vw,128px);line-height:1;font-weight:800;letter-spacing:-.03em}
 #order{font-size:26px;line-height:1.15;font-weight:800;color:var(--cherry);margin:8px 0 2px}
 .track{height:8px;border-radius:4px;background:var(--well);overflow:hidden;margin-top:14px}.track i{display:block;height:100%;width:0;background:var(--coffee)}
@@ -57,6 +60,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
    <div><label for="g">Café</label><div class="st"><button id="g-" aria-label="Menos café">−</button><span class="val"><input id="g" type="number" inputmode="numeric" min="8" max="60">g</span><button id="g+" aria-label="Mais café">+</button></div></div>
    <div><label for="r">Proporção</label><div class="st"><button id="r-" aria-label="Menos água">−</button><span class="val">1:<input id="r" type="number" inputmode="decimal" min="6" max="20" step="any" style="text-align:left;width:2em"></span><button id="r+" aria-label="Mais água">+</button></div></div>
   </div>
+  <div id="kbox"><label for="kp">Pacote em uso</label><select id="kp"></select><p id="kinfo" class="sub"></p></div>
  </div>
  <div id="run" hidden><p class="sub" id="what"></p><div id="clock" role="timer">0:00</div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><div class="track"><i id="prog"></i></div><button class="btn" id="reg" hidden>Registrar este café</button></div>
 </section>
@@ -79,7 +83,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 <div class="bar"><button id="go"></button></div>
 </main>
 <style>
-.view{padding:20px 16px 40px;max-width:1240px}.view h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:800}
+.view{padding:20px 16px 170px;max-width:1240px}.view h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:800}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:24px;background:var(--field);color:#fff;font-weight:800;margin-top:14px}
 .lite{min-height:44px;padding:0 14px;border-radius:22px;background:var(--well);font-weight:600;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -94,8 +98,31 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .row button{border-radius:12px;font-size:22px;color:var(--gray)}
 .err{color:var(--cherry);font-weight:600;margin:0}
 #toast{position:fixed;left:16px;right:16px;bottom:88px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
-#toast button{font-weight:800;min-height:44px;padding:0 8px;text-decoration:underline}
+#toast button{flex:none;font-weight:800;min-height:44px;padding:0 8px;text-decoration:underline}
 </style>
+<style>
+.left{font-size:34px;line-height:1.1;font-weight:800;margin-top:8px!important}.left small{font-size:16px;font-weight:400;color:var(--gray)}
+.card .track{background:var(--bg);margin-top:10px}.card .low{color:var(--cherry);font-weight:600}.card.off{opacity:.7}
+.card img.th{float:right;width:84px;height:84px;object-fit:cover;border-radius:14px;margin-left:12px}
+.adj{display:flex;gap:8px;margin-top:12px}.adj input{flex:1;min-height:44px;border-radius:12px;background:var(--bg);padding:0 12px}
+.card details{margin-top:12px;clear:both}.card summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.card li{display:flex;justify-content:space-between;align-items:center;gap:8px}.card ul{list-style:none;margin:0;padding:0}.card li button{min-height:44px;text-decoration:underline;color:var(--gray)}
+</style>
+<section class="view" id="v-pacotes" hidden>
+ <div id="kl"><h2>Meus pacotes</h2><p class="sub" id="ksum"></p><button class="btn" id="knew">Cadastrar pacote</button><div class="list" id="klist"></div></div>
+ <form class="form" id="kf" hidden novalidate><h2 id="kt">Novo pacote</h2>
+  <label class="shot" style="min-height:120px"><input type="file" id="kph" accept="image/*"><span id="kpv">Foto do pacote (opcional)</span></label>
+  <div><label for="kn">Café</label><input id="kn" maxlength="60" autocomplete="off" placeholder="Marca, origem ou torra"></div>
+  <div class="duo"><div><label for="kw">Peso do pacote (g)</label><input id="kw" type="number" inputmode="numeric" min="1" max="5000" placeholder="250"></div><div id="kab"><label for="ka">Quanto tem agora (g)</label><input id="ka" type="number" inputmode="numeric" min="0" max="5000" placeholder="Cheio"></div></div>
+  <div><label for="kd">Data da torra (opcional)</label><input id="kd" type="date"></div>
+  <p class="err" id="kerr" role="alert" hidden></p>
+  <div class="acts" style="margin:0"><button class="btn" style="margin:0">Salvar pacote</button><button type="button" class="lite" id="kx">Cancelar</button></div></form>
+</section>
+<section class="view" id="v-conta" hidden><h2>Sua conta</h2>
+ <div id="out"><p style="max-width:56ch;margin:0">Entre com o Google para guardar pacotes, receitas, diário e fotos na sua conta. Eles aparecem em qualquer aparelho em que você entrar, e não somem se o navegador for limpo.</p><button class="btn" id="login">Entrar com o Google</button><p class="err" id="lerr" role="alert" hidden style="margin-top:12px;max-width:56ch"></p></div>
+ <div id="in" hidden><p style="margin:0;font-size:20px;font-weight:800" id="who"></p><p class="sub" id="mail"></p><p id="sync" style="margin:10px 0 0"></p><div class="acts"><button class="lite" id="logout">Sair da conta</button><button class="lite" id="wipe">Apagar conta e dados</button></div>
+  <div class="note" id="sure" hidden style="margin-top:12px;max-width:560px"><span>Isso apaga de vez seus pacotes, receitas, diário e fotos. Não dá para desfazer.</span><button class="lite" id="wipe2">Apagar tudo</button><button class="lite" id="wipe0">Manter</button></div></div>
+ <p class="sub" style="font-size:14px;margin-top:24px;max-width:60ch">Guardamos seu nome, seu e-mail e o que você registra aqui. Outros usuários não veem seus dados. Quem administra o app consegue vê-los no painel do banco. O app também funciona sem conta, mas aí tudo fica só neste aparelho.</p>
+</section>
 <section class="view" id="v-receitas" hidden>
  <div id="rl"><h2>Minhas receitas</h2><p class="sub">Crie sua extração com os seus tempos e pesos. Ela aparece junto dos outros métodos no Preparo.</p><button class="btn" id="rnew">Criar minha extração</button><div class="list" id="rlist"></div></div>
  <form class="form" id="rf" hidden novalidate><h2 id="rt">Nova extração</h2>
@@ -117,7 +144,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
 <section class="view" id="v-diario" hidden>
  <div id="dl"><h2>Diário de café</h2><p class="sub">Guarde a foto, a receita e o que achou de cada café.</p><button class="btn" id="dnew">Registrar um café</button><div class="list" id="dlist"></div>
-  <div style="margin-top:28px;max-width:60ch"><p class="sub" style="font-size:14px">As fotos, as receitas e o diário ficam só neste navegador, neste aparelho. Se você limpar os dados do navegador, eles somem. <span id="bk">Salve uma cópia de vez em quando.</span></p><div class="acts"><button class="lite" id="exp">Salvar cópia</button><button class="lite" id="impb">Restaurar cópia</button><input type="file" id="imp" accept=".json,application/json" hidden></div></div></div>
+  <div style="margin-top:28px;max-width:60ch"><p class="sub" style="font-size:14px" id="where"></p><div class="acts"><button class="lite" id="exp">Salvar cópia</button><button class="lite" id="impb">Restaurar cópia</button><input type="file" id="imp" accept=".json,application/json" hidden></div></div></div>
  <form class="form" id="df" hidden novalidate><h2 id="dt">Registrar café</h2>
   <label class="shot"><input type="file" id="dp" accept="image/*"><span id="dph">Tirar ou escolher uma foto do café</span></label><button type="button" class="lite" id="dpx" hidden style="justify-self:start">Remover foto</button>
   <div><label for="dn">Café</label><input id="dn" maxlength="60" autocomplete="off" placeholder="Marca, origem ou torra"></div>
@@ -153,7 +180,7 @@ const METHODS=[
 const LIM={g:[8,60],r:[6,20]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},sound:true,run:null};
-let R=[];try{R=JSON.parse(localStorage.getItem(KEY+"-receitas")||"[]")}catch{}
+let R=[],D=[],K=[],cloud=null,fromCache=true;const localR=()=>{try{return JSON.parse(localStorage.getItem(KEY+"-receitas")||"[]")}catch{return[]}};R=localR();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
 const all=()=>[...METHODS,...R.map(x=>({...x,custom:true,total:x.steps.reduce((a,p)=>Math.max(a,p.w||0),0)})).map(x=>({...x,ratio:x.total/x.g}))];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),num=v=>String(+(+v).toFixed(1)).replace(".",",");
@@ -182,16 +209,16 @@ function jar(p,f){
 }
 let seen="";
 function draw(){
- const p=plan(),f=phase(p),idle=f.is==="idle",on=f.is==="on",k=JSON.stringify([S,R,f.is,f.now]);
+ const p=plan(),f=phase(p),idle=f.is==="idle",on=f.is==="on",k=JSON.stringify([S,R,K.map(x=>[x.id,x.nome,leftOf(x)]),f.is,f.now]);
  if(k!==seen){seen=k;
   $("setup").hidden=!idle;$("run").hidden=idle;
   $("m").innerHTML=all().map(m=>`<button data-id="${esc(m.id)}" aria-pressed="${m.id===p.m.id}">${esc(m.name)}</button>`).join("")+'<button class="new" data-id="">+ Criar</button>';
   for(const i of["g","r"]){if(document.activeElement!==$(i))$(i).value=+(+p[i]).toFixed(1);$(i+"-").disabled=p[i]<=LIM[i][0];$(i+"+").disabled=p[i]>=LIM[i][1]}
-  $("snd").textContent=S.sound?"Com som":"Sem som";$("snd").setAttribute("aria-pressed",S.sound);
+  $("snd").setAttribute("aria-label","Som");$("snd").title=S.sound?"Som ligado":"Som desligado";$("wave").setAttribute("d",S.sound?"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12":"M16.500 9.500l5 5M21.500 9.500l-5 5");drawPick(p);$("snd").setAttribute("aria-pressed",S.sound);
   $("water").textContent=p.water+" g de água";jar(p,f);
   $("steps").innerHTML=p.steps.map((x,i)=>`<li class="${i===f.now?"now":!idle&&i<f.now?"past":""}"><span>${clock(x.t)}</span><span>${esc(x.name)}</span><b>${x.w?x.w+" g":""}</b></li>`).join("");
   $("facts").innerHTML=[["Moagem",p.m.grind],["Temperatura da água",p.m.temp+" °C"],["Tempo total",clock(p.end)],["Rende cerca de",Math.round((p.water-2*p.g)/10)*10+" ml"]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
-  $("what").textContent=`${p.m.name} · ${p.g} g · 1:${num(p.r)}`;$("reg").hidden=f.is!=="ready";$("tip").hidden=!p.m.tip;$("tip").textContent=p.m.tip||"";
+  const kp=pack();$("what").textContent=(kp?`Restam ${leftOf(kp)} g no pacote · `:"")+`${p.m.name} · ${p.g} g · 1:${num(p.r)}`;$("reg").hidden=f.is!=="ready";$("tip").hidden=!p.m.tip;$("tip").textContent=p.m.tip||"";
   const x=p.steps[f.now];$("order").textContent=on?(x.say||`Despeje até ${x.w} g`):f.is==="ready"?"Pronto, pode servir":"";
   $("go").textContent=on?"Parar":f.is==="ready"?"Novo preparo":"Iniciar · "+clock(p.end);
  }
@@ -211,7 +238,23 @@ async function ring(){
  }catch{}
 }
 async function awake(){try{if(S.run&&!document.hidden)lock=await navigator.wakeLock?.request("screen")}catch{}}
-function pick(id,g,r){if(S.run){S.run=null;hush()}const m=all().find(m=>m.id===id);if(!m)return false;S.method=id;if(g||m.custom)S.g=g||m.g;if(r)S.ratios[id]=r;change();return true}
+// Pacotes: o que resta = última pesagem menos os usos depois dela
+const usos=x=>Array.isArray(x.usos)?x.usos.filter(u=>u&&Number.isFinite(u.g)&&Number.isFinite(u.at)):[];
+const leftOf=x=>Math.max(0,Math.round(x.base-usos(x).filter(u=>u.at>x.baseAt).reduce((a,u)=>a+u.g,0)));
+const pack=()=>K.find(x=>x.id===S.pack);
+const byAt=x=>usos(x).sort((a,b)=>b.at-a.at);
+function span(x){const l=leftOf(x),u=byAt(x),last=u.slice(0,10),g=last.length?last.reduce((a,b)=>a+b.g,0)/last.length:S.g,n=Math.floor(l/g+.05);let until="";
+ if(u.length>2){const days=(Date.now()-u.at(-1).at)/864e5;if(days>=2)until=new Date(Date.now()+l/(u.reduce((a,b)=>a+b.g,0)/days)*864e5).toLocaleDateString("pt-BR",{day:"numeric",month:"long"})}
+ return{l,n,until,low:n<=3}}
+const preps=n=>n===1?"1 preparo":n+" preparos";
+function stopRun(){const early=S.run&&phase(plan()).is==="on",u=S.use;S.run=null;S.use=null;hush();if(early&&u&&K.some(x=>x.id===u.id))toast(`Preparo parado. Devolver ${u.u.g} g ao pacote?`,()=>uso(u.id,u.u,false),"Devolver")}
+function drawPick(p){
+ const e=$("kp"),open=K.filter(x=>leftOf(x)>0||x.id===S.pack),k=pack();
+ if(document.activeElement!==e){e.innerHTML='<option value="">Sem pacote</option>'+open.map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}, ${leftOf(x)} g</option>`).join("")+'<option value="+">Cadastrar pacote</option>';e.value=k?k.id:""}
+ const i=$("kinfo");i.className="sub";if(!k){i.textContent=K.length?"Escolha o pacote para descontar os gramas ao iniciar.":"Cadastre seu café para saber quantos preparos ainda tem.";return}
+ const l=leftOf(k),n=Math.floor(l/p.g);i.className=n<=3?"sub low":"sub";i.textContent=n?`Dá para ${preps(n)} de ${p.g} g.${n<=3?" Hora de comprar mais.":""}`:`O pacote tem ${l} g, menos que os ${p.g} g da receita.`;
+}
+function pick(id,g,r){if(S.run)stopRun();const m=all().find(m=>m.id===id);if(!m)return false;S.method=id;if(g||m.custom)S.g=g||m.g;if(r)S.ratios[id]=r;change();return true}
 const change=()=>{save();draw()};
 const set=(i,v)=>{v=clamp(i==="g"?Math.round(v):+(+v).toFixed(1),LIM[i]);if(i==="g")S.g=v;else S.ratios[S.method]=v;change()};
 $("m").onclick=e=>{const b=e.target.closest("button");if(b)b.dataset.id?pick(b.dataset.id):openR()};
@@ -222,17 +265,16 @@ for(const i of["g","r"]){
  $(i).onblur=e=>{e.target.value=+plan()[i].toFixed(1)};$(i).onfocus=e=>e.target.select();$(i).onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
 }
 $("snd").onclick=()=>{S.sound=!S.sound;change();ring()};
-$("go").onclick=()=>{document.activeElement?.blur();if(S.run){S.run=null;hush();lock?.release?.();lock=null}else{S.run=Date.now();const p=plan();S.last={method:p.m.id,mname:p.m.name,g:p.g,r:+p.r.toFixed(1),water:p.water,end:p.end};awake();scrollTo({top:0})}change();ring()};
+$("go").onclick=()=>{document.activeElement?.blur();if(S.run){stopRun();lock?.release?.();lock=null}else{S.run=Date.now();const p=plan();S.last={method:p.m.id,mname:p.m.name,g:p.g,r:+p.r.toFixed(1),water:p.water,end:p.end};const k=pack();S.use=null;if(k){const l=leftOf(k),u={id:"u"+S.run,at:S.run,g:p.g,m:p.m.name};S.use={id:k.id,u};S.last.name=k.nome;uso(k.id,u,true);if(l<p.g)toast(`O pacote tinha só ${l} g. Confira o peso em Pacotes.`)}awake();scrollTo({top:0})}change();ring()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(S.run){awake();if(ac)ring()}}});
 // Seções
-let toastT;const toast=(msg,undo)=>{const b=$("toast"),u=b.querySelector("button");b.querySelector("span").textContent=msg;u.hidden=!undo;u.onclick=()=>{undo?.();b.hidden=true};b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,undo?8000:5000)};
-const VIEWS=["preparo","receitas","diario"];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"preparo";VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(v==="receitas")drawR();if(v==="diario")drawD()}
+let toastT;const toast=(msg,undo,label="Desfazer")=>{const b=$("toast"),u=b.querySelector("button");b.querySelector("span").textContent=msg;u.hidden=!undo;u.textContent=label;u.onclick=()=>{undo?.();b.hidden=true};b.hidden=false;b.onclick=e=>{if(e.target!==u)b.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,undo?12000:5000)};
+const VIEWS=["preparo","pacotes","receitas","diario","conta"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"preparo";VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(v==="receitas")drawR();if(v==="diario")drawD();if(v==="pacotes")drawK();if(v==="conta")drawMe()}
 const show=v=>{if(location.hash==="#"+v)route();else location.hash=v;scrollTo({top:0})};
 addEventListener("hashchange",()=>{route();scrollTo({top:0})});
 
 // Minhas receitas
-const saveR=()=>{try{localStorage.setItem(KEY+"-receitas",JSON.stringify(R))}catch{toast("Não foi possível salvar neste navegador.")}draw()};
 const secs=v=>{v=String(v).trim();if(!v)return NaN;const p=v.includes(":")?v.split(":"):[v.slice(0,-2)||"0",v.slice(-2)];const n=+p[0]*60+ +p[1];return /^\d+$/.test(p[0]||"0")&&/^\d{1,2}$/.test(p[1])&&+p[1]<60?n:NaN};
 // O widget lê este texto em Editar Widget: Nome;gramas;tempo;0:00=60;4:00=Pressionar
 const code=x=>[x.name.replace(/[;=]/g," "),x.g,clock(x.end),...x.steps.map(p=>clock(p.t)+"="+(p.w||p.name.replace(/[;=]/g," ")))].join(";");
@@ -267,45 +309,108 @@ $("rfrom").onchange=e=>{const m=all().find(m=>m.id===e.target.value);fill(plan(m
 $("rs").onclick=e=>{if(e.target.closest("button")){e.target.closest(".row").remove();sum()}};
 $("rf").oninput=()=>{$("rerr").hidden=true;sum()};$("rf").addEventListener("focusout",e=>{if(e.target.matches(".st-t,#re")){const n=secs(e.target.value);if(!isNaN(n))e.target.value=clock(n)}});
 $("rf").onsubmit=e=>{e.preventDefault();const x=readR(),bad=check(x);$("rerr").hidden=!bad;$("rerr").textContent=bad||"";if(bad)return;
- const id=editing||"c"+Date.now();if(editing)R=R.map(o=>o.id===id?{...x,id}:o);else R.push({...x,id});delete S.ratios[id];if(S.method===id)S.g=x.g;save();saveR();closeR();toast("Receita salva.")};
+ const id=editing||"c"+Date.now();put("receitas",{...x,id});delete S.ratios[id];if(S.method===id)S.g=x.g;change();closeR();toast("Receita salva.")};
 $("rlist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=R.find(o=>o.id===b.dataset.id),a=b.dataset.a;if(!x)return;
  if(a==="use"){delete S.ratios[x.id];pick(x.id);show("preparo")}
  if(a==="edit")openR(x);
- if(a==="del"){const old=R;R=R.filter(o=>o!==x);saveR();drawR();toast("Receita apagada.",()=>{R=old;saveR();drawR()})}
+ if(a==="del"){del("receitas",x.id);toast("Receita apagada.",()=>put("receitas",x))}
  if(a==="copy"){const c=code(x);if(c.length>100)return toast("Esta receita é longa demais para o widget. Use menos passos ou textos mais curtos.");
   (navigator.clipboard?.writeText(c)??Promise.reject()).then(()=>toast("Copiado. No iPhone, segure o widget de café, toque em Editar Widget e cole no campo Texto."),()=>toast("Copie este texto: "+c))}};
 
-// Diário: fotos e registros no IndexedDB deste navegador
-const DB=new Promise((ok,no)=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore("diario",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});DB.catch(()=>{});
-const tx=async(mode,f)=>{const db=await DB;return new Promise((ok,no)=>{const t=db.transaction("diario",mode),q=f(t.objectStore("diario"));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})};
-let D=[],photo="",logEd=null,rec=null,stars=0;
+// Guardar: na conta (Firebase) quando a pessoa entra, senão neste navegador
+const DB=new Promise((ok,no)=>{try{const q=indexedDB.open(KEY,2);q.onupgradeneeded=()=>{for(const n of["diario","pacotes"])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:"id"})};q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();ok(q.result)};q.onerror=()=>no(q.error)}catch(e){no(e)}});DB.catch(()=>{});
+const tx=async(name,mode,f)=>{const db=await DB;return new Promise((ok,no)=>{const t=db.transaction(name,mode),q=f(t.objectStore(name));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})};
+const setR=v=>localStorage.setItem(KEY+"-receitas",JSON.stringify(v));
+const local={
+ all:async k=>k==="receitas"?localR():tx(k,"readonly",o=>o.getAll()),
+ put:async(k,x)=>k==="receitas"?setR(localR().some(o=>o.id===x.id)?localR().map(o=>o.id===x.id?x:o):[...localR(),x]):tx(k,"readwrite",o=>o.put(x)),
+ del:async(k,id)=>k==="receitas"?setR(localR().filter(o=>o.id!==id)):tx(k,"readwrite",o=>o.delete(id))};
+const KINDS=["receitas","diario","pacotes"];
+function got(k,list){if(k==="receitas")R=list.filter(x=>Array.isArray(x.steps)).sort((a,b)=>a.id<b.id?-1:1);if(k==="diario")D=list.sort((a,b)=>b.at-a.at);if(k==="pacotes")K=list.filter(x=>Number.isFinite(x.base)).sort((a,b)=>b.criado-a.criado);
+ draw();if(!$("v-receitas").hidden)drawR();if(!$("v-diario").hidden)drawD();if(!$("v-pacotes").hidden)drawK()}
+const load=async()=>{for(const k of KINDS)try{const l=await local.all(k);if(!cloud)got(k,l)}catch{}};
+const failed=()=>toast("Não foi possível salvar. Confira a conexão e tente de novo.");
+// Na nuvem a tela muda na hora e o envio segue sozinho, mesmo sem internet
+async function put(k,x){if(cloud){Nuvem.put(k,x).catch(failed);return true}try{await local.put(k,x);navigator.storage?.persist?.().catch(()=>{});await load();return true}catch{failed();return false}}
+async function del(k,id){if(cloud){Nuvem.del(k,id).catch(failed);return true}try{await local.del(k,id);await load();return true}catch{failed();return false}}
+async function uso(id,u,add){if(cloud)return Nuvem.uso(id,u,add).catch(failed);const x=(await local.all("pacotes")).find(o=>o.id===id);if(x)await put("pacotes",{...x,usos:add?[...usos(x),u]:usos(x).filter(o=>o.id!==u.id)})}
+let photo="",logEd=null,rec=null,stars=0;
 const okImg=v=>typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:"";
 const what=x=>`${x.mname}, ${x.g} g, 1:${num(x.r)}, ${x.water} g de água, ${clock(x.end)}`;
-async function drawD(){
- try{D=(await tx("readonly",o=>o.getAll())).sort((a,b)=>b.at-a.at)}catch{$("dlist").textContent="Este navegador não deixa guardar o diário. Tente fora da navegação anônima.";return}
+function drawD(){
+ $("where").textContent=cloud?"Seu diário está guardado na sua conta. Você também pode salvar uma cópia em arquivo.":"Você não entrou em uma conta: tudo fica só neste navegador, neste aparelho, e some se os dados dele forem limpos. Entre pelo ícone de pessoa no alto da tela.";
  $("dlist").innerHTML=D.map(x=>`<article class="card log">${okImg(x.photo)?`<img src="${x.photo}" alt="Foto de ${esc(x.name||x.mname)}" loading="lazy">`:""}<div><h3>${esc(x.name||x.mname)}</h3>${x.stars?`<p class="rate" role="img" aria-label="Nota ${+x.stars} de 5">${"★".repeat(x.stars)}</p>`:""}<p>${esc(what(x))}</p>${x.note?`<p>${esc(x.note)}</p>`:""}<p class="sub">${new Date(x.at).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</p><div class="acts"><button class="lite" data-a="again" data-id="${esc(x.id)}">Repetir</button><button class="lite" data-a="edit" data-id="${esc(x.id)}">Editar</button><button class="lite" data-a="del" data-id="${esc(x.id)}">Apagar</button></div></div></article>`).join("");
 }
 function pic(){$("dph").innerHTML=photo?`<img src="${photo}" alt="Foto escolhida">`:"Tirar ou escolher uma foto do café";$("dpx").hidden=!photo}
 function rate(){$("ds").querySelectorAll("label").forEach((l,i)=>l.classList.toggle("on",i<stars));$("ds").querySelectorAll("input").forEach((l,i)=>l.checked=i+1===stars)}
-function openD(x,from){show("diario");logEd=x||null;const p=plan();rec=x||from||{method:p.m.id,mname:p.m.name,g:p.g,r:+p.r.toFixed(1),water:p.water,end:p.end};photo=okImg(x?.photo);stars=x?.stars||0;$("dn").value=x?.name||"";$("do").value=x?.note||"";$("dr").textContent=what(rec);$("dt").textContent=x?"Editar registro":"Registrar café";$("derr").hidden=true;$("dl").hidden=true;$("df").hidden=false;pic();rate()}
+const draft=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY+"-rascunho"));v?localStorage.setItem(KEY+"-rascunho",JSON.stringify(v)):localStorage.removeItem(KEY+"-rascunho")}catch{}return null};
+const keep=()=>{if(!logEd&&!$("df").hidden)draft({rec,stars,name:$("dn").value,note:$("do").value})};$("df").addEventListener("input",()=>setTimeout(keep));
+function openD(x,from){show("diario");logEd=x||null;const p=plan();rec=x||from||{method:p.m.id,mname:p.m.name,g:p.g,r:+p.r.toFixed(1),water:p.water,end:p.end};photo=okImg(x?.photo);stars=x?.stars||0;const w=!x&&draft();if(w){if(!from)rec=w.rec;stars=w.stars||0;toast("Continuando o registro que você não salvou.")}$("dn").value=x?.name||w?.name||rec.name||"";$("do").value=x?.note||w?.note||"";$("dr").textContent=what(rec);$("dt").textContent=x?"Editar registro":"Registrar café";$("derr").hidden=true;$("dl").hidden=true;$("df").hidden=false;pic();rate()}
 const closeD=()=>{$("df").hidden=true;$("dl").hidden=false;drawD();scrollTo({top:0})};
 $("ds").insertAdjacentHTML("beforeend",[1,2,3,4,5].map(n=>`<label><input type="radio" name="star" id="star${n}" value="${n}" aria-label="${n} de 5">★</label>`).join(""));
 $("ds").onchange=e=>{stars=+e.target.value;rate()};
-$("dnew").onclick=()=>openD();$("dx").onclick=closeD;$("reg").onclick=()=>openD(null,S.last);$("dpx").onclick=()=>{photo="";$("dp").value="";pic()};
-$("dp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);photo=okImg(c.toDataURL("image/jpeg",.82));$("derr").hidden=true;pic()}catch{$("derr").textContent="Não consegui abrir essa foto. Tente outra em JPG ou PNG.";$("derr").hidden=false}URL.revokeObjectURL(u);e.target.value=""};
+$("dnew").onclick=()=>openD();$("dx").onclick=()=>{if(!logEd)draft(null);closeD()};$("reg").onclick=()=>openD(null,S.last);$("dpx").onclick=()=>{photo="";$("dp").value="";pic()};
+async function shrink(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();let side=1000,q=.76,v="";do{const k=Math.min(1,side/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);v=c.toDataURL("image/jpeg",q);side*=.8;q=.7}while(v.length>4e5&&side>200);return okImg(v)}finally{URL.revokeObjectURL(u)}}
+const BADPIC="Não consegui abrir essa foto. Tente outra em JPG ou PNG.";
+$("dp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{photo=await shrink(f);$("derr").hidden=true;pic()}catch{$("derr").textContent=BADPIC;$("derr").hidden=false}};
 $("df").onsubmit=async e=>{e.preventDefault();const{method,mname,g,r,water,end}=rec;const x={id:logEd?.id||"d"+Date.now(),at:logEd?.at||Date.now(),method,mname,g,r,water,end,name:$("dn").value.trim(),note:$("do").value.trim(),stars,photo};
- try{await tx("readwrite",o=>o.put(x));navigator.storage?.persist?.().catch(()=>{});closeD();toast("Café registrado no diário.")}catch{$("derr").textContent="Não foi possível salvar neste navegador. Ele pode estar sem espaço ou em modo anônimo.";$("derr").hidden=false}};
+ if(await put("diario",x)){draft(null);closeD();toast("Café registrado no diário.")}else{$("derr").textContent="Não foi possível salvar neste navegador. Ele pode estar sem espaço ou em modo anônimo.";$("derr").hidden=false}};
 $("dlist").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const x=D.find(o=>o.id===b.dataset.id),a=b.dataset.a;if(!x)return;
  if(a==="again"){if(pick(x.method,x.g,x.r))show("preparo");else toast("Essa receita foi apagada.")}
  if(a==="edit")openD(x);
- if(a==="del"){try{await tx("readwrite",o=>o.delete(x.id));drawD();toast("Registro apagado.",async()=>{await tx("readwrite",o=>o.put(x));drawD()})}catch{toast("Não foi possível apagar.")}}};
-// Cópia de segurança
-if(window!==window.top){$("exp").hidden=true;$("bk").textContent=""}
-$("exp").onclick=async()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,receitas:R,diario:await tx("readonly",o=>o.getAll())})],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="cafe-copia.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch{toast("Não foi possível salvar a cópia.")}};
+ if(a==="del"&&await del("diario",x.id))toast("Registro apagado.",()=>put("diario",x))};
+// Cópia em arquivo
+$("exp").onclick=async()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,receitas:R,diario:D,pacotes:K})],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="cafe-copia.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch{toast("Não foi possível salvar a cópia.")}};
 $("impb").onclick=()=>$("imp").click();
 $("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!==KEY)throw 0;
- const rs=(j.receitas||[]).filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.steps)&&!check(x)),ds=(j.diario||[]).filter(x=>x&&typeof x.id==="string"&&[x.at,x.g,x.r,x.water,x.end].every(Number.isFinite)).map(x=>({...x,stars:clamp(Math.round(+x.stars||0),[0,5])}));
- R=[...R.filter(o=>!rs.some(x=>x.id===o.id)),...rs];saveR();await tx("readwrite",o=>{ds.forEach(x=>o.put(x))});drawD();toast(`Cópia restaurada: ${rs.length} receitas e ${ds.length} registros.`)}catch{toast("Esse arquivo não é uma cópia do Extração de café.")}};
+ const rs=(j.receitas||[]).filter(x=>x&&typeof x.id==="string"&&/^[\w-]{1,40}$/.test(x.id)&&Array.isArray(x.steps)&&!check(x)),ds=(j.diario||[]).filter(x=>x&&typeof x.id==="string"&&/^[\w-]{1,40}$/.test(x.id)&&[x.at,x.g,x.r,x.water,x.end].every(Number.isFinite)).map(x=>({...x,stars:clamp(Math.round(+x.stars||0),[0,5])}));
+ const ks=(j.pacotes||[]).filter(x=>x&&/^[\w-]{1,40}$/.test(x.id)&&[x.peso,x.base,x.baseAt,x.criado].every(Number.isFinite));
+ for(const[k,l]of[["receitas",rs],["diario",ds],["pacotes",ks]])for(const x of l)if(!await put(k,x))return;
+ toast(`Cópia restaurada: ${rs.length} receitas, ${ds.length} registros e ${ks.length} pacotes.`)}catch{toast("Esse arquivo não é uma cópia do Extração de café.")}};
+// Tela de pacotes
+let packEd=null,kphoto="",adj=null;
+const day=v=>{const[y,m,d]=String(v).split("-").map(Number);return y?new Date(y,m-1,d):null},ago=v=>{const d=day(v);if(!d)return"";const n=Math.floor((Date.now()-d)/864e5);return n<0?"":n===0?"Torrado hoje":n===1?"Torrado ontem":`Torrado há ${n} dias`};
+function drawK(){
+ const open=K.filter(x=>leftOf(x)>0),t=open.reduce((a,x)=>a+leftOf(x),0),n=open.reduce((a,x)=>a+span(x).n,0);
+ $("ksum").textContent=open.length?`Você tem ${t} g de café, cerca de ${preps(n)}.`:"Cadastre o café e o peso. A cada preparo iniciado, os gramas saem do pacote sozinhos.";
+ const op=new Set([...document.querySelectorAll("#klist details[open]")].map(d=>d.dataset.id));
+ $("klist").innerHTML=[...open,...K.filter(x=>!leftOf(x))].map(x=>{const s=span(x),u=byAt(x),i=esc(x.id),b=(a,l)=>`<button class="lite" data-a="${a}" data-id="${i}">${l}</button>`;return`<article class="card${s.l?"":" off"}">${okImg(x.foto)?`<img class="th" src="${x.foto}" alt="">`:""}<h3>${esc(x.nome)}</h3><p class="left">${s.l} g <small>de ${x.peso} g</small></p><div class="track" style="clear:both"><i style="width:${Math.min(100,s.l/x.peso*100)}%"></i></div><p class="${s.low?"low":""}">${s.l?s.n?`Cerca de ${preps(s.n)}${s.until?`, até ${s.until}`:""}${s.low?". Hora de comprar mais":""}`:"Não chega para mais um preparo":"Pacote terminado"}</p>${ago(x.torra)?`<p class="sub">${ago(x.torra)}</p>`:""}${adj===x.id?`<form class="adj" data-id="${i}"><input id="adjv" type="number" inputmode="numeric" min="0" max="5000" value="${s.l}" aria-label="Peso atual em gramas"><button class="lite">Salvar</button></form>`:""}<div class="acts">${s.l?x.id===S.pack?`<button class="lite" data-a="use" data-id="${i}" style="background:var(--coffee);color:var(--on)">Em uso</button>`:b("use","Usar"):""}${b("adj","Acertar peso")}${b("edit","Editar")}${b("del","Apagar")}</div>${u.length?`<details data-id="${i}" ${op.has(x.id)?"open":""}><summary>${u.length===1?"1 preparo":u.length+" preparos"} com este pacote</summary><ul>${u.slice(0,30).map(v=>`<li><span>${new Date(v.at).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})}, ${esc(v.m)}, ${v.g} g</span><button data-a="back" data-u="${esc(v.id)}" data-id="${i}">Devolver</button></li>`).join("")}</ul></details>`:""}</article>`}).join("");
+}
+function kpic(){$("kpv").innerHTML=kphoto?`<img src="${kphoto}" alt="Foto do pacote">`:"Foto do pacote (opcional)"}
+function openK(x){show("pacotes");packEd=x||null;kphoto=okImg(x?.foto);$("kt").textContent=x?"Editar pacote":"Novo pacote";$("kn").value=x?.nome||"";$("kw").value=x?.peso||"";$("ka").value="";$("kab").hidden=!!x;$("kd").value=x?.torra||"";$("kerr").hidden=true;$("kl").hidden=true;$("kf").hidden=false;kpic()}
+const closeK=()=>{$("kf").hidden=true;$("kl").hidden=false;drawK();scrollTo({top:0})};
+$("knew").onclick=()=>openK();$("kx").onclick=closeK;
+$("kph").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{kphoto=await shrink(f);kpic()}catch{$("kerr").textContent=BADPIC;$("kerr").hidden=false}};
+$("kf").onsubmit=async e=>{e.preventDefault();const nome=$("kn").value.trim(),peso=Math.round(+$("kw").value),a=$("ka").value===""?peso:Math.round(+$("ka").value),bad=!nome?"Diga qual é o café.":!(peso>=1&&peso<=5000)?"Informe o peso do pacote em gramas, como 250.":!packEd&&!(a>=0&&a<=peso)?"O que tem agora não pode passar do peso do pacote.":"";
+ $("kerr").hidden=!bad;$("kerr").textContent=bad;if(bad)return;const n=Date.now(),old=packEd&&K.find(x=>x.id===packEd.id),x=old?{...old,nome,peso,base:old.base===old.peso?peso:old.base,torra:$("kd").value,foto:kphoto}:{id:"p"+n,nome,peso,base:a,baseAt:n,criado:n,torra:$("kd").value,foto:kphoto,usos:[]};
+ if(await put("pacotes",x)){if(!old&&!pack()&&a)S.pack=x.id;change();closeK();toast("Pacote salvo.")}};
+$("klist").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const x=K.find(o=>o.id===b.dataset.id),a=b.dataset.a;if(!x)return;
+ if(a==="use"){S.pack=x.id;change();show("preparo")}
+ if(a==="edit")openK(x);
+ if(a==="adj"){adj=adj===x.id?null:x.id;drawK();$("adjv")?.select()}
+ if(a==="back"){const u=usos(x).find(o=>o.id===b.dataset.u);if(u){uso(x.id,u,false);toast(u.at>x.baseAt?`${u.g} g devolvidos ao pacote.`:"Preparo tirado da lista. O peso não muda, porque foi antes da última pesagem.",()=>uso(x.id,u,true))}}
+ if(a==="del"){del("pacotes",x.id);toast("Pacote apagado.",()=>put("pacotes",x))}};
+$("klist").onsubmit=e=>{e.preventDefault();const x=K.find(o=>o.id===e.target.dataset.id),v=Math.round(+$("adjv").value);if(!x||$("adjv").value===""||!(v>=0&&v<=5000))return toast("Informe o peso em gramas.");adj=null;put("pacotes",{...x,base:v,baseAt:Date.now()});toast("Peso acertado.",()=>put("pacotes",x))};
+$("kp").onchange=e=>{const v=e.target.value;e.target.blur();if(v==="+"){seen="";draw();openK()}else{S.pack=v;change()}};
+
+// Conta
+let offCloud=null,mine=[];
+function drawMe(){$("out").hidden=!!cloud;$("in").hidden=!cloud;$("sure").hidden=true;if(cloud){$("who").textContent=cloud.nome||cloud.email;$("mail").textContent=cloud.nome?cloud.email:"";$("sync").textContent=fromCache?"Mostrando o que está neste aparelho. Seus dados sobem quando a internet voltar.":"Tudo guardado na sua conta."}
+ const m=$("me");m.classList.toggle("in",!!cloud);if(cloud)m.textContent=(cloud.nome||cloud.email||"?").trim()[0].toUpperCase()}
+async function pending(){mine=[];if(cloud)for(const k of KINDS)try{(await local.all(k)).forEach(x=>mine.push([k,x]))}catch{}$("mig").hidden=!mine.length;$("mig").firstChild.textContent=mine.length===1?"Há 1 item neste aparelho fora da sua conta.":`Há ${mine.length} itens neste aparelho fora da sua conta.`}
+$("mig").querySelector("button").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent="Enviando";try{for(const[k,x]of mine){await Promise.race([Nuvem.put(k,x),new Promise((_,no)=>setTimeout(no,20000))]);await local.del(k,x.id)}toast("Pronto, está tudo na sua conta.")}catch{toast("Não consegui enviar tudo. O que falta continua neste aparelho.")}b.disabled=false;b.textContent="Levar para a conta";pending()};
+const WHY={"auth/popup-blocked":"O navegador bloqueou a janela do Google. Toque de novo ou libere pop-ups para este site.","auth/popup-closed-by-user":"A janela do Google foi fechada antes de terminar.","auth/cancelled-popup-request":"","auth/network-request-failed":"Sem conexão. Confira a internet e tente de novo.","auth/unauthorized-domain":"Este endereço não está nos domínios autorizados do Firebase.","auth/operation-not-allowed":"O login do Google não está ativado no Firebase.","auth/configuration-not-found":"O login não está ativado no Firebase."};
+const why=e=>WHY[e?.code]??`Não foi possível entrar${e?.code?" ("+e.code+")":""}. Se você abriu o link dentro do WhatsApp ou do Instagram, abra no Safari ou no Chrome.`;
+$("login").onclick=()=>{$("lerr").hidden=true;if(!window.Nuvem){$("lerr").textContent="A conexão com a conta não carregou. Recarregue a página.";$("lerr").hidden=false;return}Nuvem.entrar().then(()=>toast("Você entrou na sua conta."),e=>{const m=why(e);$("lerr").textContent=m;$("lerr").hidden=!m})};
+const forget=()=>{S={...S,pack:"",run:null,use:null,last:null};draft(null);save();location.hash="";location.reload()};
+$("logout").onclick=async()=>{if(!navigator.onLine)return toast("Conecte-se à internet para sair sem perder nada.");try{await Nuvem.sair();forget()}catch{toast("Ainda há dados subindo. Tente sair de novo em instantes.")}};
+$("wipe").onclick=()=>$("sure").hidden=false;$("wipe0").onclick=()=>$("sure").hidden=true;
+$("wipe2").onclick=()=>{offCloud?.();Nuvem.apagarTudo().then(forget,e=>{toast(e?.code?why(e):"Não foi possível apagar tudo. Tente de novo.");listen()})};
+function listen(){offCloud?.();offCloud=Nuvem.assistir((k,list,cache)=>{fromCache=cache;got(k,list);if(!$("v-conta").hidden)drawMe()},()=>toast("O banco recusou o acesso. Confira as regras do Firestore."))}
+function connect(){Nuvem.ouvir(u=>{const was=cloud;cloud=u;if(u&&was?.uid!==u.uid){R=[];D=[];K=[];listen()}if(!u){offCloud?.();offCloud=null;load()}drawMe();draw();route();pending()})}
+window.Nuvem?connect():addEventListener("nuvem",connect,{once:true});
+load();
+
 // Tutorial: destaca as partes reais da tela, uma de cada vez
 const TOUR=[
  {t:"Vamos fazer um café?",x:"Em 1 minuto você aprende a usar: do método ao último despejo."},
@@ -313,8 +418,10 @@ const TOUR=[
  {v:"preparo",q:".two",t:"Diga quanto café vai usar",x:"Use + e − ou digite os gramas. Proporção 1:16 quer dizer 16 g de água para cada grama de café: número menor, café mais forte."},
  {v:"preparo",q:".plan",t:"Veja quanto e quando despejar",x:"Cada linha mostra o tempo e o peso que a balança deve marcar. O peso é o total, então não zere a balança entre os despejos."},
  {v:"preparo",q:"#go",t:"Inicie junto com a água",x:"Toque aqui ao começar a despejar. A tela diz o que fazer e apita a cada passo. Deixe-a ligada e o som do celular ativo."},
+ {v:"pacotes",q:"#knew",t:"Controle o seu pacote",x:"Cadastre o café e o peso. Cada preparo iniciado desconta os gramas, e você vê quantos ainda dá para fazer."},
  {v:"receitas",q:"#rnew",t:"Crie a sua extração",x:"Comece por um método pronto e mude os tempos e os pesos. Sua receita aparece junto dos outros métodos."},
  {v:"diario",q:"#dnew",t:"Guarde os cafés que fizer",x:"Registre com foto, nota e o que achou. Depois, toque em Repetir para fazer igual."},
+ {q:"#me",t:"Entre na sua conta",x:"Com o Google, seus pacotes, receitas e fotos ficam guardados e aparecem em qualquer aparelho."},
  {v:"preparo",t:"Tudo pronto!",x:"Para rever este tutorial, toque no ? no alto da tela. Bom café!"}];
 let at=-1;
 const seenTour=()=>{try{localStorage.setItem(KEY+"-tutorial","1")}catch{}};
@@ -327,7 +434,7 @@ function place(){
  c.style.top=(H-y1>=h+28?y1+16:y0>=h+28?y0-h-16:H-h-12)+"px";
 }
 function step(n,dir=1){
- while(TOUR[n]?.q){show(TOUR[n].v);at=n;route();if(target())break;n+=dir}
+ while(TOUR[n]?.q){if(TOUR[n].v)show(TOUR[n].v);at=n;route();if(target())break;n+=dir}
  if(!TOUR[n])return endTour();
  at=n;const d=TOUR[n],last=n===TOUR.length-1;if(d.v)show(d.v);route();
  $("tt").textContent=d.t;$("tx").textContent=d.x;$("tn").textContent=n&&!last?n+" de "+(TOUR.length-2):"";
@@ -336,13 +443,13 @@ function step(n,dir=1){
  place();requestAnimationFrame(place);$("tip-card").focus({preventScroll:true});
 }
 const rest=on=>document.querySelectorAll("header,main,.view").forEach(e=>e.inert=on);
-function startTour(){if(S.run&&phase(plan()).is==="on")return toast("Termine ou pare o preparo para ver o tutorial.");$("rf").hidden=$("df").hidden=true;$("rl").hidden=$("dl").hidden=false;$("toast").hidden=true;S.run=null;draw();$("tour").hidden=false;rest(true);step(0)}
+function startTour(){if(S.run&&phase(plan()).is==="on")return toast("Termine ou pare o preparo para ver o tutorial.");$("rf").hidden=$("df").hidden=$("kf").hidden=true;$("rl").hidden=$("dl").hidden=$("kl").hidden=false;$("toast").hidden=true;S.run=null;draw();$("tour").hidden=false;rest(true);step(0)}
 function endTour(){seenTour();at=-1;$("tour").hidden=true;rest(false);show("preparo");$("help").focus({preventScroll:true})}
-$("help").onclick=()=>{if(($("rf").hidden&&$("df").hidden))startTour();else toast("Salve ou cancele o que está preenchendo para ver o tutorial.")};
+$("help").onclick=()=>{if($("rf").hidden&&$("df").hidden&&$("kf").hidden)startTour();else toast("Salve ou cancele o que está preenchendo para ver o tutorial.")};
 $("tq").onclick=()=>endTour();$("tg").onclick=()=>at===TOUR.length-1?endTour():step(at+1);$("tb").onclick=()=>at?step(at-1,-1):endTour();
 addEventListener("resize",place);addEventListener("scroll",place,{passive:true});
 document.addEventListener("keydown",e=>{if(at<0)return;if(e.key==="Escape")endTour();if(e.key==="ArrowRight")$("tg").click();if(e.key==="ArrowLeft"&&at)step(at-1,-1);if(e.key==="Tab"){const f=[$("tb"),$("tg"),$("tq")].filter(b=>!b.hidden),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1)+f.length)%f.length].focus()}});
-route();
+drawMe();route();
 let first=true;try{first=!localStorage.getItem(KEY+"-tutorial")}catch{first=false}
 if(first&&!S.run&&!location.hash)setTimeout(startTour,400);
 draw();setInterval(draw,200);
