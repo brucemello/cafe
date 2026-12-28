@@ -79,7 +79,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .inv{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;padding:0 16px;border-radius:24px;background:var(--well);color:var(--ink);font-weight:600;text-decoration:none}
 #go{flex:1;height:56px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:800;font-size:18px}
 </style>
-<section class="facts"><dl id="facts" style="margin:0"></dl><p id="tip" hidden></p><p>Os pesos são acumulados, como aparecem na balança. A receita é um ponto de partida: ajuste ao seu gosto. O aviso toca com esta página aberta e a tela ligada.</p><a class="inv" id="convidar" target="_blank" rel="noopener" href="https://wa.me/?text=Oi%21%20Fiz%20uma%20p%C3%A1gina%20que%20ajuda%20a%20preparar%20caf%C3%A9%20%E2%98%95%0Ahttps%3A%2F%2Fbrucemello.github.io%2Fcafe%2F%0A%0A1.%20Toque%20no%20seu%20m%C3%A9todo%0A2.%20Coloque%20os%20gramas%20de%20caf%C3%A9%0A3.%20Toque%20em%20Iniciar%20e%20siga%20a%20tela">Convidar pelo WhatsApp</a></section>
+<section class="facts"><dl id="facts" style="margin:0"></dl><p id="tip" hidden></p><p>Os pesos são acumulados, como aparecem na balança. A receita é um ponto de partida: ajuste ao seu gosto. Os avisos usam o volume de música do aparelho, mesmo no modo silencioso. Toque no ícone de som para testar.</p><a class="inv" id="convidar" target="_blank" rel="noopener" href="https://wa.me/?text=Oi%21%20Fiz%20uma%20p%C3%A1gina%20que%20ajuda%20a%20preparar%20caf%C3%A9%20%E2%98%95%0Ahttps%3A%2F%2Fbrucemello.github.io%2Fcafe%2F%0A%0A1.%20Toque%20no%20seu%20m%C3%A9todo%0A2.%20Coloque%20os%20gramas%20de%20caf%C3%A9%0A3.%20Toque%20em%20Iniciar%20e%20siga%20a%20tela">Convidar pelo WhatsApp</a></section>
 <div class="bar"><button id="go"></button></div>
 </main>
 <style>
@@ -240,21 +240,37 @@ function draw(){
   const x=p.steps[f.now];$("order").textContent=on?(x.say||`Despeje até ${x.w} g`):f.is==="ready"?"Pronto, pode servir":"";
   $("go").textContent=on?"Parar":f.is==="ready"?"Novo preparo":"Iniciar · "+clock(p.end);
  }
+ if(on)follow(f.s);
  if(!idle){$("clock").textContent=clock(Math.floor(f.s));$("prog").style.width=f.s/p.end*100+"%";
   const n=p.steps[f.now+1],left=Math.ceil((n?n.t:p.end)-f.s);$("next").textContent=on?(n?"Próximo passo em ":"Fim em ")+clock(left):"Extração de "+clock(p.end)}
 }
-// Som: tudo é agendado no relógio do áudio, e refeito quando a página volta
-let ac,nodes=[],lock;
-function hush(){nodes.forEach(o=>{try{o.stop()}catch{}});nodes=[]}
-function tone(at,hz,len){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=hz;v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(.4,at+.015);v.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(v).connect(ac.destination);o.start(at);o.stop(at+len+.02);nodes.push(o)}
-async function ring(){
- hush();if(!S.sound||!S.run)return;
- try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")await ac.resume();hush();if(!S.run||!S.sound)return;
-  const p=plan(),t0=ac.currentTime-(Date.now()-S.run)/1000,put=(s,hz,len)=>{if(t0+s>=ac.currentTime-.05)tone(Math.max(t0+s,ac.currentTime),hz,len)};
-  p.steps.slice(1).forEach(x=>{[3,2,1].forEach(d=>put(x.t-d,520,.09));put(x.t,880,.28);put(x.t+.32,1175,.45)});
-  [0,.35,.7].forEach(d=>put(p.end+d,1175,.3));
- }catch{}
+// Som: uma faixa de áudio com o preparo inteiro (silêncio e avisos). O iPhone toca faixas mesmo no modo silencioso
+// e com a tela bloqueada, o que não acontece com sons gerados na hora
+let lock,au,auUrl,auFor="",synced=0;
+const HZ=8000;
+function wav(sec,list){
+ const n=Math.ceil(sec*HZ),b=new ArrayBuffer(44+n*2),v=new DataView(b),d=new Int16Array(b,44),txt=(o,t)=>[...t].forEach((c,k)=>v.setUint8(o+k,c.charCodeAt(0)));
+ txt(0,"RIFF");v.setUint32(4,36+n*2,true);txt(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,HZ,true);v.setUint32(28,HZ*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,"data");v.setUint32(40,n*2,true);
+ for(const[at,hz,len]of list){const a=Math.round(at*HZ),m=Math.round(len*HZ);for(let k=0;k<m&&a+k<n;k++){const x=k/HZ*hz*2*Math.PI,g=Math.min(1,k/80,(m-k)/400);d[a+k]=(Math.sin(x)+.35*Math.sin(3*x))/1.2*g*30000}}
+ return new Blob([b],{type:"audio/wav"});
 }
+function beeps(p){const l=[[.05,880,.15]];p.steps.slice(1).forEach(x=>{[3,2,1].forEach(q=>l.push([x.t-q,620,.12]));l.push([x.t,880,.3],[x.t+.34,1175,.3],[x.t+.68,1175,.5])});[0,.4,.8].forEach(q=>l.push([p.end+q,1320,.32]));return l}
+const player=()=>{if(!au){au=new Audio();au.preload="auto";au.setAttribute("playsinline","")}return au};
+function hush(){if(au&&!au.paused)au.pause()}
+// Precisa ser chamada dentro de um toque na tela, senão o navegador recusa
+function ring(){
+ if(!S.sound||!S.run)return hush();
+ const p=plan(),s=(Date.now()-S.run)/1000;if(s>p.end)return hush();
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+ const a=player(),k=JSON.stringify([p.steps,p.end]);
+ if(k!==auFor){auFor=k;if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(wav(p.end+1.5,beeps(p)));a.src=auUrl}
+ if(s>.3||a.currentTime>.3)a.currentTime=s;synced=Date.now();
+ try{if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:p.m.name+", "+p.water+" g de água",artist:"Extração de café"})}catch{}
+ a.play()?.catch(e=>{if(e?.name==="NotAllowedError"&&S.run)toast("Toque na tela para ligar o som.")});
+}
+// Confere a cada 4 s se o som anda junto com o cronômetro
+function follow(s){if(!au||au.paused||!S.sound||Date.now()-synced<4000)return;synced=Date.now();if(Math.abs(au.currentTime-s)>.4&&s<au.duration)au.currentTime=s}
+addEventListener("click",e=>{if(S.run&&S.sound&&(!au||au.paused)&&phase(plan()).is==="on"&&!e.target.closest?.("#snd,#go"))ring()});
 async function awake(){try{if(S.run&&!document.hidden)lock=await navigator.wakeLock?.request("screen")}catch{}}
 // Pacotes: o que resta = última pesagem menos os usos depois dela
 const usos=x=>Array.isArray(x.usos)?x.usos.filter(u=>u&&Number.isFinite(u.g)&&Number.isFinite(u.at)):[];
@@ -282,9 +298,9 @@ for(const i of["g","r"]){
  $(i).onchange=e=>{if(e.target.value)set(i,+e.target.value);e.target.value=+plan()[i].toFixed(1)};
  $(i).onblur=e=>{e.target.value=+plan()[i].toFixed(1)};$(i).onfocus=e=>e.target.select();$(i).onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
 }
-$("snd").onclick=()=>{S.sound=!S.sound;change();ring()};
+$("snd").onclick=()=>{S.sound=!S.sound;change();if(S.run)return ring();hush();toast(S.sound?"Som ligado. Ouviu o aviso? Se não, aumente o volume do aparelho.":"Som desligado.");if(S.sound){auFor="";const a=player();if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(wav(1.4,[[.05,880,.3],[.39,1175,.3],[.73,1175,.5]]));a.src=auUrl;a.play()?.catch(()=>{})}};
 $("go").onclick=()=>{document.activeElement?.blur();if(S.run){stopRun();lock?.release?.();lock=null}else{S.run=Date.now();const p=plan();S.last={method:p.m.id,mname:p.m.name,g:p.g,r:+p.r.toFixed(1),water:p.water,end:p.end};const k=pack();S.use=null;if(k){const l=leftOf(k),u={id:"u"+S.run,at:S.run,g:p.g,m:p.m.name};S.use={id:k.id,u};S.last.name=k.nome;uso(k.id,u,true);if(l<p.g)toast(`O pacote tinha só ${l} g. Confira o peso em Pacotes.`)}awake();scrollTo({top:0})}change();ring()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(S.run){awake();if(ac)ring()}}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(S.run){awake();ring()}}});
 // Seções
 let toastT;const toast=(msg,undo,label="Desfazer")=>{const b=$("toast"),u=b.querySelector("button");b.querySelector("span").textContent=msg;u.hidden=!undo;u.textContent=label;u.onclick=()=>{undo?.();b.hidden=true};b.hidden=false;b.onclick=e=>{if(e.target!==u)b.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,undo?12000:5000)};
 const VIEWS=["preparo","pacotes","receitas","diario","conta"];
@@ -453,7 +469,7 @@ const TOUR=[
  {v:"preparo",q:"#m",t:"Escolha o método",x:"Toque no que você tem em casa. A receita muda na hora."},
  {v:"preparo",q:".two",t:"Diga quanto café vai usar",x:"Use + e − ou digite os gramas. Proporção 1:16 quer dizer 16 g de água para cada grama de café: número menor, café mais forte."},
  {v:"preparo",q:".plan",t:"Veja quanto e quando despejar",x:"Cada linha mostra o tempo e o peso que a balança deve marcar. O peso é o total, então não zere a balança entre os despejos."},
- {v:"preparo",q:"#go",t:"Inicie junto com a água",x:"Toque aqui ao começar a despejar. A tela diz o que fazer e apita a cada passo. Deixe-a ligada e o som do celular ativo."},
+ {v:"preparo",q:"#go",t:"Inicie junto com a água",x:"Toque aqui ao começar a despejar. A tela diz o que fazer e apita a cada passo. Aumente o volume do celular antes de começar."},
  {v:"pacotes",q:"#knew",t:"Controle o seu pacote",x:"Cadastre o café e o peso. Cada preparo iniciado desconta os gramas, e você vê quantos ainda dá para fazer."},
  {v:"receitas",q:"#rnew",t:"Crie a sua extração",x:"Comece por um método pronto e mude os tempos e os pesos. Sua receita aparece junto dos outros métodos."},
  {v:"diario",q:"#dnew",t:"Guarde os cafés que fizer",x:"Registre com foto, nota e o que achou. Depois, toque em Repetir para fazer igual."},
