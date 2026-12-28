@@ -22,7 +22,7 @@ header{padding:16px 16px 0;display:grid;gap:12px}main{display:grid;grid-template
 .bar{grid-area:go;position:sticky;bottom:0;background:var(--bg);padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:8px}
 @media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"top plan" "facts plan" "go plan";min-height:calc(100vh - 130px)}header,.view{padding-inline:clamp(24px,4vw,64px)!important}.top,.facts,.bar{padding-inline:clamp(24px,4vw,64px)}.bar{padding-bottom:32px}.plan{padding:40px clamp(24px,4vw,64px)}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script src="nuvem.js?v=1" defer></script></head><body>
+</style><script src="nuvem.js?v=2" defer></script></head><body>
 <style>
 .ic{display:flex;gap:6px;flex:none}.ic .snd{width:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ink);text-decoration:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.ic .in{background:var(--coffee);color:var(--on);font-size:18px}
 .note{background:var(--well);border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.note span{flex:1 1 200px}.note .lite{background:var(--bg)}
@@ -118,9 +118,14 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
   <div class="acts" style="margin:0"><button class="btn" style="margin:0">Salvar pacote</button><button type="button" class="lite" id="kx">Cancelar</button></div></form>
 </section>
 <section class="view" id="v-conta" hidden><h2>Sua conta</h2>
- <div id="out"><p style="max-width:56ch;margin:0">Entre com o Google para guardar pacotes, receitas, diário e fotos na sua conta. Eles aparecem em qualquer aparelho em que você entrar, e não somem se o navegador for limpo.</p><button class="btn" id="login">Entrar com o Google</button><p class="err" id="lerr" role="alert" hidden style="margin-top:12px;max-width:56ch"></p></div>
+ <div id="out"><p style="max-width:56ch;margin:0">Entre com o Google ou com seu e-mail para guardar pacotes, receitas, diário e fotos na sua conta. Eles aparecem em qualquer aparelho em que você entrar, e não somem se o navegador for limpo.</p><button class="btn" id="login">Entrar com o Google</button>
+  <form class="form" id="ef" novalidate style="margin-top:28px;max-width:420px"><h3 id="et" style="margin:0;font-size:20px">Entrar com e-mail</h3>
+   <div id="enb" hidden><label for="en">Seu nome</label><input id="en" autocomplete="name" maxlength="40"></div>
+   <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></div>
+   <div><label for="es">Senha</label><input id="es" type="password" autocomplete="current-password"></div>
+   <div class="acts" style="margin:0"><button class="btn" id="eg" style="margin:0">Entrar</button><button type="button" class="lite" id="esw">Criar conta</button><button type="button" class="lite" id="ef0">Esqueci a senha</button></div></form><p class="err" id="lerr" role="alert" hidden style="margin-top:12px;max-width:56ch"></p></div>
  <div id="in" hidden><p style="margin:0;font-size:20px;font-weight:800" id="who"></p><p class="sub" id="mail"></p><p id="sync" style="margin:10px 0 0"></p><div class="acts"><button class="lite" id="logout">Sair da conta</button><button class="lite" id="wipe">Apagar conta e dados</button></div>
-  <div class="note" id="sure" hidden style="margin-top:12px;max-width:560px"><span>Isso apaga de vez seus pacotes, receitas, diário e fotos. Não dá para desfazer.</span><button class="lite" id="wipe2">Apagar tudo</button><button class="lite" id="wipe0">Manter</button></div></div>
+  <div class="note" id="sure" hidden style="margin-top:12px;max-width:560px"><span>Isso apaga de vez seus pacotes, receitas, diário e fotos. Não dá para desfazer.<input id="wp" type="password" autocomplete="current-password" aria-label="Sua senha" placeholder="Digite sua senha para confirmar" hidden style="width:100%;min-height:48px;margin-top:10px;padding:0 12px;border-radius:12px;background:var(--bg)"></span><button class="lite" id="wipe2">Apagar tudo</button><button class="lite" id="wipe0">Manter</button></div></div>
  <p class="sub" style="font-size:14px;margin-top:24px;max-width:60ch">Guardamos seu nome, seu e-mail e o que você registra aqui. Outros usuários não veem seus dados. Quem administra o app consegue vê-los no painel do banco. O app também funciona sem conta, mas aí tudo fica só neste aparelho.</p>
 </section>
 <section class="view" id="v-receitas" hidden>
@@ -399,13 +404,22 @@ function drawMe(){$("out").hidden=!!cloud;$("in").hidden=!cloud;$("sure").hidden
  const m=$("me");m.classList.toggle("in",!!cloud);if(cloud)m.textContent=(cloud.nome||cloud.email||"?").trim()[0].toUpperCase()}
 async function pending(){mine=[];if(cloud)for(const k of KINDS)try{(await local.all(k)).forEach(x=>mine.push([k,x]))}catch{}$("mig").hidden=!mine.length;$("mig").firstChild.textContent=mine.length===1?"Há 1 item neste aparelho fora da sua conta.":`Há ${mine.length} itens neste aparelho fora da sua conta.`}
 $("mig").querySelector("button").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent="Enviando";try{for(const[k,x]of mine){await Promise.race([Nuvem.put(k,x),new Promise((_,no)=>setTimeout(no,20000))]);await local.del(k,x.id)}toast("Pronto, está tudo na sua conta.")}catch{toast("Não consegui enviar tudo. O que falta continua neste aparelho.")}b.disabled=false;b.textContent="Levar para a conta";pending()};
-const WHY={"auth/popup-blocked":"O navegador bloqueou a janela do Google. Toque de novo ou libere pop-ups para este site.","auth/popup-closed-by-user":"A janela do Google foi fechada antes de terminar.","auth/cancelled-popup-request":"","auth/network-request-failed":"Sem conexão. Confira a internet e tente de novo.","auth/unauthorized-domain":"Este endereço não está nos domínios autorizados do Firebase.","auth/operation-not-allowed":"O login do Google não está ativado no Firebase.","auth/configuration-not-found":"O login não está ativado no Firebase."};
+const WHY={"auth/popup-blocked":"O navegador bloqueou a janela do Google. Toque de novo ou libere pop-ups para este site.","auth/popup-closed-by-user":"A janela do Google foi fechada antes de terminar.","auth/cancelled-popup-request":"","auth/network-request-failed":"Sem conexão. Confira a internet e tente de novo.","auth/unauthorized-domain":"Este endereço não está nos domínios autorizados do Firebase.","auth/operation-not-allowed":"Esta forma de entrar ainda não está ativada no Firebase.","auth/invalid-credential":"E-mail ou senha não conferem. Se você criou a conta com o Google, use o botão do Google.","auth/wrong-password":"A senha não confere.","auth/user-not-found":"Não achei uma conta com esse e-mail.","auth/email-already-in-use":"Já existe uma conta com esse e-mail. Entre com ele, use o botão do Google ou toque em Esqueci a senha.","auth/invalid-email":"Confira o e-mail.","auth/weak-password":"Use uma senha com pelo menos 8 caracteres.","auth/password-does-not-meet-requirements":"Use uma senha mais forte, com letras e números.","auth/too-many-requests":"Muitas tentativas. Espere alguns minutos ou toque em Esqueci a senha.","auth/user-disabled":"Esta conta foi desativada.","auth/configuration-not-found":"O login não está ativado no Firebase."};
 const why=e=>WHY[e?.code]??`Não foi possível entrar${e?.code?" ("+e.code+")":""}. Se você abriu o link dentro do WhatsApp ou do Instagram, abra no Safari ou no Chrome.`;
 $("login").onclick=()=>{$("lerr").hidden=true;if(!window.Nuvem){$("lerr").textContent="A conexão com a conta não carregou. Recarregue a página.";$("lerr").hidden=false;return}Nuvem.entrar().then(()=>toast("Você entrou na sua conta."),e=>{const m=why(e);$("lerr").textContent=m;$("lerr").hidden=!m})};
+let isNew=false;
+const says=m=>{$("lerr").textContent=m||"";$("lerr").hidden=!m};
+$("esw").onclick=()=>{isNew=!isNew;$("enb").hidden=!isNew;$("ef0").hidden=isNew;$("et").textContent=isNew?"Criar conta com e-mail":"Entrar com e-mail";$("eg").textContent=isNew?"Criar conta":"Entrar";$("esw").textContent=isNew?"Já tenho conta":"Criar conta";$("es").autocomplete=isNew?"new-password":"current-password";$("es").placeholder=isNew?"8 caracteres ou mais":"";says("")};
+$("ef").onsubmit=async e=>{e.preventDefault();const m=$("em").value.trim(),p=$("es").value,bad=!window.Nuvem?"A conexão com a conta não carregou. Recarregue a página.":!/^\S+@\S+\.\S+$/.test(m)?"Confira o e-mail.":!p?"Digite a senha.":isNew&&p.length<8?"Use uma senha com pelo menos 8 caracteres.":"";says(bad);if(bad)return;
+ const b=$("eg"),l=b.textContent;b.disabled=true;b.textContent="Aguarde";
+ try{if(isNew){const n=await Nuvem.criar($("en").value.trim(),m,p);if(cloud&&n)cloud.nome=n;drawMe();toast("Conta criada. Enviamos um e-mail para você confirmar o endereço.")}else{await Nuvem.entrarEmail(m,p);toast("Você entrou na sua conta.")}$("es").value=""}catch(x){says(why(x))}
+ b.disabled=false;b.textContent=l};
+$("ef0").onclick=async()=>{const m=$("em").value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){says("Digite seu e-mail acima e toque de novo em Esqueci a senha.");return $("em").focus()}
+ try{await Nuvem.esqueci(m);says("");toast("Se houver uma conta com esse e-mail, você vai receber um link para criar outra senha. Olhe também o spam.")}catch(x){says(why(x))}};
 const forget=()=>{S={...S,pack:"",run:null,use:null,last:null};draft(null);save();location.hash="";location.reload()};
 $("logout").onclick=async()=>{if(!navigator.onLine)return toast("Conecte-se à internet para sair sem perder nada.");try{await Nuvem.sair();forget()}catch{toast("Ainda há dados subindo. Tente sair de novo em instantes.")}};
-$("wipe").onclick=()=>$("sure").hidden=false;$("wipe0").onclick=()=>$("sure").hidden=true;
-$("wipe2").onclick=()=>{offCloud?.();Nuvem.apagarTudo().then(forget,e=>{toast(e?.code?why(e):"Não foi possível apagar tudo. Tente de novo.");listen()})};
+$("wipe").onclick=()=>{$("wp").value="";$("wp").hidden=!cloud?.senha;$("sure").hidden=false};$("wipe0").onclick=()=>$("sure").hidden=true;
+$("wipe2").onclick=()=>{if(cloud.senha&&!$("wp").value)return toast("Digite sua senha para confirmar.");offCloud?.();Nuvem.apagarTudo(cloud.senha?$("wp").value:undefined).then(forget,e=>{toast(e?.code?why(e):"Não foi possível apagar tudo. Tente de novo.");listen()})};
 function listen(){offCloud?.();offCloud=Nuvem.assistir((k,list,cache)=>{fromCache=cache;got(k,list);if(!$("v-conta").hidden)drawMe()},()=>toast("O banco recusou o acesso. Confira as regras do Firestore."))}
 function connect(){Nuvem.ouvir(u=>{const was=cloud;cloud=u;if(u&&was?.uid!==u.uid){R=[];D=[];K=[];listen()}if(!u){offCloud?.();offCloud=null;load()}drawMe();draw();route();pending()})}
 window.Nuvem?connect():addEventListener("nuvem",connect,{once:true});
@@ -421,7 +435,7 @@ const TOUR=[
  {v:"pacotes",q:"#knew",t:"Controle o seu pacote",x:"Cadastre o café e o peso. Cada preparo iniciado desconta os gramas, e você vê quantos ainda dá para fazer."},
  {v:"receitas",q:"#rnew",t:"Crie a sua extração",x:"Comece por um método pronto e mude os tempos e os pesos. Sua receita aparece junto dos outros métodos."},
  {v:"diario",q:"#dnew",t:"Guarde os cafés que fizer",x:"Registre com foto, nota e o que achou. Depois, toque em Repetir para fazer igual."},
- {q:"#me",t:"Entre na sua conta",x:"Com o Google, seus pacotes, receitas e fotos ficam guardados e aparecem em qualquer aparelho."},
+ {q:"#me",t:"Entre na sua conta",x:"Com o Google ou seu e-mail, seus pacotes, receitas e fotos ficam guardados e aparecem em qualquer aparelho."},
  {v:"preparo",t:"Tudo pronto!",x:"Para rever este tutorial, toque no ? no alto da tela. Bom café!"}];
 let at=-1;
 const seenTour=()=>{try{localStorage.setItem(KEY+"-tutorial","1")}catch{}};

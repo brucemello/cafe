@@ -2,7 +2,7 @@
 //   npx esbuild src/nuvem.js --bundle --minify --format=iife --outfile=nuvem.js
 // A apiKey só identifica o projeto. Quem protege os dados são as regras em firestore.rules.
 import { initializeApp } from "firebase/app";
-import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, signOut, deleteUser, onAuthStateChanged } from "firebase/auth";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, EmailAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential, signOut, deleteUser, onAuthStateChanged } from "firebase/auth";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove, onSnapshot, getDocs, terminate, clearIndexedDbPersistence, waitForPendingWrites } from "firebase/firestore";
 
 const app = initializeApp({
@@ -25,16 +25,26 @@ const soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() =>
 async function clear() { await terminate(db); await clearIndexedDbPersistence(db).catch(() => {}); }
 
 window.Nuvem = {
-  ouvir: cb => onAuthStateChanged(auth, u => cb(u && { uid: u.uid, nome: u.displayName || "", email: u.email || "" })),
+  ouvir: cb => onAuthStateChanged(auth, u => cb(u && { uid: u.uid, nome: u.displayName || "", email: u.email || "", senha: !u.providerData.some(p => p.providerId === "google.com") })),
   entrar: () => signInWithPopup(auth, google()),
+  entrarEmail: (email, senha) => signInWithEmailAndPassword(auth, email, senha),
+  async criar(nome, email, senha) {
+    const { user } = await createUserWithEmailAndPassword(auth, email, senha);
+    if (nome) await updateProfile(user, { displayName: nome }).catch(() => {});
+    sendEmailVerification(user).catch(() => {});
+    return nome;
+  },
+  esqueci: email => sendPasswordResetEmail(auth, email),
   // Espera o que falta subir antes de limpar este aparelho
   async sair() { await soon(waitForPendingWrites(db), 8000); await signOut(auth); await clear(); },
   assistir(cb, bad) { const offs = KINDS.map(k => onSnapshot(col(k), s => cb(k, s.docs.map(d => ({ ...d.data(), id: d.id })), s.metadata.fromCache), bad)); return () => offs.forEach(f => f()); },
   put: (kind, { id, ...x }) => setDoc(ref(kind, id), x),
   del: (kind, id) => deleteDoc(ref(kind, id)),
   uso: (id, u, add) => updateDoc(ref("pacotes", id), { usos: add ? arrayUnion(u) : arrayRemove(u) }),
-  async apagarTudo() {
-    await reauthenticateWithPopup(auth.currentUser, google());
+  async apagarTudo(senha) {
+    const u = auth.currentUser;
+    if (senha === undefined) await reauthenticateWithPopup(u, google());
+    else await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, senha));
     for (const k of KINDS) for (const d of (await getDocs(col(k))).docs) await deleteDoc(d.ref);
     await deleteUser(auth.currentUser); await clear();
   },
