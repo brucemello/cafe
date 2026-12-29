@@ -3,7 +3,7 @@
 // A apiKey só identifica o projeto. Quem protege os dados são as regras em firestore.rules.
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, EmailAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential, signOut, deleteUser, onAuthStateChanged } from "firebase/auth";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove, onSnapshot, getDocs, getDocsFromServer, getDoc, increment, serverTimestamp, query, orderBy, limit, terminate, clearIndexedDbPersistence, waitForPendingWrites } from "firebase/firestore";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove, onSnapshot, getDocs, getDocsFromServer, getDoc, getDocFromServer, deleteField, Timestamp, increment, serverTimestamp, query, orderBy, limit, terminate, clearIndexedDbPersistence, waitForPendingWrites } from "firebase/firestore";
 
 const app = initializeApp({
   apiKey: "AIzaSyDVJAtHrVrRwcAHE_b6IAfH6Upfp1hqzWo",
@@ -22,6 +22,11 @@ const col = kind => collection(db, "pessoas", auth.currentUser.uid, kind);
 const ref = (kind, id) => doc(db, "pessoas", auth.currentUser.uid, kind, id);
 const soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("tempo")), ms))]);
 
+const DIAS = 7; // o mesmo número está em firestore.rules
+const prazo = d => {
+  const x = d.data({ serverTimestamps: "estimate" }), ms = t => t?.toMillis?.() || 0;
+  return { uid: d.id, nome: x.nome || "", email: x.email || "", livre: x.livre === true, ate: ms(x.ate) || ms(x.inicio) + DIAS * 864e5, pedido: ms(x.pedido), fim: ms(x.fim) };
+};
 async function clear() { await terminate(db); await clearIndexedDbPersistence(db).catch(() => {}); }
 
 window.Nuvem = {
@@ -46,18 +51,30 @@ window.Nuvem = {
   opinar: o => setDoc(doc(collection(db, "opinioes")), { ...o, em: serverTimestamp() }),
   semUso: () => deleteDoc(doc(db, "uso", auth.currentUser.uid)),
   // Quem decide é a regra do banco: só o administrador consegue ler esta coleção
-  souAdmin: () => getDocsFromServer(query(collection(db, "uso"), limit(1))).then(() => true, () => false),
+  souAdmin: () => getDocsFromServer(query(collection(db, "uso"), limit(1))).then(() => true, e => e.code === "permission-denied" ? false : null),
+  // Prazo de uso. O primeiro acesso cria o registro com a hora do servidor; depois, só o administrador muda o prazo.
+  // cb recebe null quando não dá para saber (sem internet na primeira vez ou regras antigas).
+  async acesso(quem, cb) {
+    const r = doc(db, "acessos", auth.currentUser.uid);
+    try { if (!(await getDocFromServer(r)).exists()) await setDoc(r, { inicio: serverTimestamp(), ...quem }); }
+    catch (e) { cb(null); if (e.code === "permission-denied") return () => {}; }
+    return onSnapshot(r, d => d.exists() && cb(prazo(d)), () => cb(null));
+  },
+  pedir: () => updateDoc(doc(db, "acessos", auth.currentUser.uid), { pedido: serverTimestamp() }),
+  vigiar: cb => onSnapshot(collection(db, "acessos"), s => cb(s.docs.map(prazo)), () => cb([])),
+  liberar: (uid, { livre = false, ate, fim }) => updateDoc(doc(db, "acessos", uid), { livre, ate: ate ? Timestamp.fromMillis(ate) : deleteField(), pedido: deleteField(), fim: fim ? serverTimestamp() : deleteField() }),
   bloqueado: () => getDoc(doc(db, "bloqueados", auth.currentUser.uid)).then(d => d.exists(), () => false),
   bloquear: (uid, sim, nome) => sim ? setDoc(doc(db, "bloqueados", uid), { em: serverTimestamp(), nome }) : deleteDoc(doc(db, "bloqueados", uid)),
   async painel() {
-    const [u, b, o] = await Promise.all([getDocs(collection(db, "uso")), getDocs(collection(db, "bloqueados")), getDocs(query(collection(db, "opinioes"), orderBy("em", "desc"), limit(50)))]);
-    return { uso: u.docs.map(d => ({ ...d.data(), uid: d.id })), bloqueados: b.docs.map(d => ({ uid: d.id, nome: d.data().nome || "" })), opinioes: o.docs.map(d => ({ ...d.data(), em: d.data().em?.toMillis?.() || 0 })) };
+    const [u, b, o, a] = await Promise.all([getDocs(collection(db, "uso")), getDocs(collection(db, "bloqueados")), getDocs(query(collection(db, "opinioes"), orderBy("em", "desc"), limit(50))), getDocs(collection(db, "acessos")).catch(() => null)]);
+    return { acessos: a && a.docs.map(prazo), uso: u.docs.map(d => ({ ...d.data(), uid: d.id })), bloqueados: b.docs.map(d => ({ uid: d.id, nome: d.data().nome || "" })), opinioes: o.docs.map(d => ({ ...d.data(), em: d.data().em?.toMillis?.() || 0 })) };
   },
   async apagarTudo(senha) {
     const u = auth.currentUser;
     if (senha === undefined) await reauthenticateWithPopup(u, google());
     else await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, senha));
     await soon(deleteDoc(doc(db, "uso", u.uid)), 5000).catch(() => {});
+    await soon(deleteDoc(doc(db, "acessos", u.uid)), 5000).catch(() => {});
     for (const k of KINDS) for (const d of (await getDocs(col(k))).docs) await deleteDoc(d.ref);
     await deleteUser(auth.currentUser); await clear();
   },

@@ -11,6 +11,14 @@ service cloud.firestore {
     function eu(uid) {
       return logado() && request.auth.uid == uid;
     }
+    function noPrazo() {
+      let a = get(/databases/$(database)/documents/acessos/$(request.auth.uid)).data;
+      return a.get('livre', false) == true
+             || request.time < a.get('ate', a.inicio + duration.value(7, 'd'));
+    }
+    function usa(uid) {
+      return eu(uid) && (admin() || noPrazo());
+    }
     function admin() {
       return request.auth != null
              && request.auth.token.email_verified == true
@@ -18,12 +26,25 @@ service cloud.firestore {
     }
     match /pessoas/{uid}/{documento=**} {
       allow read, delete: if dono(uid);
-      allow create, update: if eu(uid);
+      allow create, update: if usa(uid);
     }
     match /uso/{uid} {
       allow read: if admin();
       allow delete: if dono(uid);
-      allow create, update: if eu(uid);
+      allow create, update: if usa(uid);
+    }
+    match /acessos/{uid} {
+      allow read, update, delete: if admin();
+      allow get, delete: if dono(uid);
+      allow create: if eu(uid)
+                    && request.resource.data.keys().hasOnly(['inicio', 'nome', 'email'])
+                    && request.resource.data.inicio == request.time
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.nome is string
+                    && request.resource.data.nome.size() <= 100;
+      allow update: if eu(uid)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pedido'])
+                    && request.resource.data.pedido == request.time;
     }
     match /bloqueados/{uid} {
       allow get: if dono(uid);
