@@ -15,7 +15,7 @@ const app = initializeApp({
   appId: "1:818901512351:web:5cb52175ba4e1e6141f2aa",
 });
 // App Check: prova ao banco que o pedido vem deste site. A chave de site é pública. Vazia = desligado.
-const CHAVE_SITE = "";
+const CHAVE_SITE = "6LfI11QuAAAAAHQJ9JhdPBeBTjQRHo30fZ1uVwvJ";
 // Se um bloqueador impedir a verificação, desiste em 10 s em vez de travar o app
 class Verificador extends ReCaptchaEnterpriseProvider {
   getToken() { return Promise.race([super.getToken(), new Promise((_, no) => setTimeout(() => no(new Error("verificacao")), 10000))]); }
