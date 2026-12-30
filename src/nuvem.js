@@ -2,6 +2,7 @@
 //   npx esbuild src/nuvem.js --bundle --minify --format=iife --outfile=nuvem.js
 // A apiKey só identifica o projeto. Quem protege os dados são as regras em firestore.rules.
 import { initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, EmailAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential, signOut, deleteUser, onAuthStateChanged } from "firebase/auth";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove, onSnapshot, getDocs, getDocsFromServer, getDoc, getDocFromServer, deleteField, Timestamp, increment, serverTimestamp, query, orderBy, limit, terminate, clearIndexedDbPersistence, waitForPendingWrites } from "firebase/firestore";
 
@@ -13,6 +14,13 @@ const app = initializeApp({
   messagingSenderId: "818901512351",
   appId: "1:818901512351:web:5cb52175ba4e1e6141f2aa",
 });
+// App Check: prova ao banco que o pedido vem deste site. A chave de site é pública. Vazia = desligado.
+const CHAVE_SITE = "";
+// Se um bloqueador impedir a verificação, desiste em 10 s em vez de travar o app
+class Verificador extends ReCaptchaEnterpriseProvider {
+  getToken() { return Promise.race([super.getToken(), new Promise((_, no) => setTimeout(() => no(new Error("verificacao")), 10000))]); }
+}
+if (CHAVE_SITE) initializeAppCheck(app, { provider: new Verificador(CHAVE_SITE), isTokenAutoRefreshEnabled: true });
 const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence], popupRedirectResolver: browserPopupRedirectResolver });
 auth.languageCode = "pt-BR";
 const db = initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });

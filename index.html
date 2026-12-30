@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com 'sha256-v3paM325m6o6CW2HDxM4IB5PE4uwCn+q1fhs1AGW6Y8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com; frame-src https://extracao-cafe.firebaseapp.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-au5rlTCY+VVgwEt5HNkB19UrZOVCFfHbNJ9kuDSItp4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Extração de café</title>
@@ -24,14 +24,14 @@ header{padding:16px 16px 0;display:grid;gap:12px}main{display:grid;grid-template
 .bar{grid-area:go;position:sticky;bottom:0;background:var(--bg);padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:8px}
 @media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"top plan" "facts plan" "go plan";min-height:calc(100vh - 130px)}header,.view{padding-inline:clamp(24px,4vw,64px)!important}.top,.facts,.bar{padding-inline:clamp(24px,4vw,64px)}.bar{padding-bottom:32px}.plan{padding:40px clamp(24px,4vw,64px)}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script src="nuvem.js?v=5" defer></script></head><body>
+</style><script src="nuvem.js?v=6" defer></script></head><body>
 <style>
 .ic{display:flex;gap:6px;flex:none}.ic .snd{width:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ink);text-decoration:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.ic .in{background:var(--coffee);color:var(--on);font-size:18px}
 .note{background:var(--well);border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.note span{flex:1 1 200px}.note .lite{background:var(--bg)}
 nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--well);max-width:560px}
 nav a{font-size:15px;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600}
 nav:has(#adm:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}nav:has(#adm:not([hidden])) a{font-size:14px}
-#adm{position:relative}#adm b{position:absolute;top:-8px;right:-4px;min-width:20px;padding:0 5px;border-radius:10px;background:var(--cherry);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.grecaptcha-badge{visibility:hidden}#adm{position:relative}#adm b{position:absolute;top:-8px;right:-4px;min-width:20px;padding:0 5px;border-radius:10px;background:var(--cherry);color:#fff;font-size:12px;line-height:20px;text-align:center}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
 <header><div class="head"><h1>Extração de café</h1><div class="ic"><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor" stroke="none"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="snd" id="help" aria-label="Como usar" title="Como usar">?</button><a class="snd" id="me" href="#conta" aria-label="Sua conta" title="Sua conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4.5 4-6 8-6s7 1.500 8 6"/></svg></a></div></div>
@@ -134,7 +134,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
    <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></div>
    <div><label for="es">Senha</label><input id="es" type="password" autocomplete="current-password"></div>
    <div class="acts" style="margin:0"><button class="btn" id="eg" style="margin:0">Entrar</button><button type="button" class="lite" id="esw">Criar conta</button><button type="button" class="lite" id="ef0">Esqueci a senha</button></div></form>
-  <p class="sub" style="font-size:14px;margin-top:16px;max-width:56ch">Ao entrar ou criar a conta, você confirma que tem 18 anos ou mais e concorda com os <a href="termos.html" target="_blank" rel="noopener" style="color:inherit">Termos de uso</a>. Veja como cuidamos dos seus dados na <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidade</a>.</p><p class="err" id="lerr" role="alert" hidden style="margin-top:12px;max-width:56ch"></p></div>
+  <p class="sub" style="font-size:14px;margin-top:16px;max-width:56ch">Ao entrar ou criar a conta, você confirma que tem 18 anos ou mais e concorda com os <a href="termos.html" target="_blank" rel="noopener" style="color:inherit">Termos de uso</a>. Veja como cuidamos dos seus dados na <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidade</a>. Este site é protegido pelo reCAPTCHA.</p><p class="err" id="lerr" role="alert" hidden style="margin-top:12px;max-width:56ch"></p></div>
  <div id="in" hidden><p style="margin:0;font-size:20px;font-weight:800" id="who"></p><p class="sub" id="mail"></p><p id="sync" style="margin:10px 0 0"></p><p id="prz" style="margin:10px 0 0;font-weight:600"></p><div class="acts"><button class="lite" id="prp" data-pedir>Pedir mais tempo</button><button class="lite" id="logout">Sair da conta</button><button class="lite" id="wipe">Apagar conta e dados</button></div>
   <div class="note" id="sure" hidden style="margin-top:12px;max-width:560px"><span>Isso apaga de vez seus pacotes, receitas, diário e fotos. Não dá para desfazer.<input id="wp" type="password" autocomplete="current-password" aria-label="Sua senha" placeholder="Digite sua senha para confirmar" hidden style="width:100%;min-height:48px;margin-top:10px;padding:0 12px;border-radius:12px;background:var(--bg)"></span><button class="lite" id="wipe2">Apagar tudo</button><button class="lite" id="wipe0">Manter</button></div></div>
  <form class="form" id="of" novalidate style="margin-top:32px;max-width:480px"><h3 style="margin:0;font-size:20px">O que você está achando?</h3><p class="sub">O app está em teste e é gratuito. Sua opinião decide o que melhorar.</p>
@@ -217,7 +217,7 @@ const METHODS=[
  {id:"aeropress",name:"AeroPress",ratio:14,bloom:2,pours:[[30,1]],acts:[[90,"Pressionar","Pressione devagar"]],press:true,end:120,temp:88,grind:"Média-fina"},
  {id:"kalita",name:"Kalita",ratio:16,bloom:2,pours:[[45,.4],[75,.7],[105,1]],end:195,drip:true,temp:93,grind:"Média"},
  {id:"chemex",name:"Chemex",ratio:16,bloom:2,pours:[[45,.6],[105,1]],end:270,drip:true,temp:94,grind:"Média-grossa"}];
-const VERSAO="30/12/2026, versão 7";
+const VERSAO="30/12/2026, versão 8";
 const LIM={g:[8,60],r:[6,20],tp:[70,100]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},temps:{},clicks:{},hints:{},done:0,sound:true,run:null};
