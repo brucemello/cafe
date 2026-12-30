@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-au5rlTCY+VVgwEt5HNkB19UrZOVCFfHbNJ9kuDSItp4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-I2v/uGrcax3UjdF+079u5l4Jef1KtPhBEdRtzSQR27Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Extração de café</title>
-<meta name="description" content="Escolha o método, informe os gramas de café e siga os despejos com cronômetro.">
-<meta property="og:title" content="Extração de café"><meta property="og:description" content="Escolha o método, informe os gramas e siga os despejos com cronômetro."><meta property="og:type" content="website"><meta property="og:url" content="https://brucemello.github.io/cafe/"><meta property="og:image" content="https://brucemello.github.io/cafe/icone.png">
-<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Café"><meta name="theme-color" content="#c4342d">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<title>Café na Medida</title>
+<meta name="description" content="Do grão à xícara, sem erro. Escolha o método, informe os gramas e siga os despejos com cronômetro.">
+<meta property="og:title" content="Café na Medida"><meta property="og:description" content="Do grão à xícara, sem erro. Escolha o método, informe os gramas e siga os despejos com cronômetro."><meta property="og:type" content="website"><meta property="og:url" content="https://brucemello.github.io/cafe/"><meta property="og:image" content="https://brucemello.github.io/cafe/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone.png?v=2"><link rel="apple-touch-icon" href="icone.png?v=2"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Café na Medida"><meta name="theme-color" content="#b45216">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1c1512,#f6efea);--gray:light-dark(#5f5753,#b5aaa4);--well:light-dark(#f3efed,#2b2421);--coffee:light-dark(#6b3a22,#c98a5e);--on:light-dark(#fff,#15110f);--field:light-dark(#c4342d,#8a221d);--cherry:light-dark(#c4342d,#ff7a6c)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d120d);--ink:light-dark(#17171f,#fff3e0);--gray:light-dark(#66574d,#c3ae9b);--well:light-dark(#f8eee0,#33221a);--coffee:light-dark(#3e2318,#f08a3c);--on:light-dark(#fff,#1d120d);--field:light-dark(#b45216,#8f3f10);--cherry:light-dark(#b45216,#f08a3c);
+--m0:light-dark(#17171f,#fff3e0);--m1:light-dark(#17171f,#7a4326);--m2:light-dark(#4a3029,#f08a3c);--m3:light-dark(#3e2318,#4b2817);--m4:light-dark(#b45216,#e0782c);--m5:light-dark(#c9641f,#f08a3c);--m6:light-dark(#d8722a,#ffb066)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
 h1{font-size:clamp(21px,6.2vw,32px);line-height:1.05;font-weight:800;margin:0}
@@ -34,10 +35,11 @@ nav:has(#adm:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}nav:ha
 .grecaptcha-badge{visibility:hidden}#adm{position:relative}#adm b{position:absolute;top:-8px;right:-4px;min-width:20px;padding:0 5px;border-radius:10px;background:var(--cherry);color:#fff;font-size:12px;line-height:20px;text-align:center}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
-<header><div class="head"><h1>Extração de café</h1><div class="ic"><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor" stroke="none"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="snd" id="help" aria-label="Como usar" title="Como usar">?</button><a class="snd" id="me" href="#conta" aria-label="Sua conta" title="Sua conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4.5 4-6 8-6s7 1.500 8 6"/></svg></a></div></div>
+<header><div class="head"><h1 class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="30 20 1040 1230"><defs><clipPath id="h"><path d="M613 310 C575 400 550 470 560 560 C572 690 640 800 662 862 C700 960 705 1080 630 1232 A315 462 0 0 1 613 310 Z"/></clipPath></defs><path d="M261.9 1071.0 A580 580 0 1 1 1045.6 215.8" fill="none" style="stroke:var(--m0)" stroke-width="42"/><path d="M232.4 1016.1 L278.4 974.6M195.3 970.3 L245.5 933.9M136.6 868.6 L193.2 843.4M115.5 813.7 L174.5 794.5M100.3 756.8 L160.9 744.0M91.1 698.7 L152.7 692.3M91.1 581.3 L152.7 587.7M100.3 523.2 L160.9 536.0M115.5 466.3 L174.5 485.5M136.6 411.4 L193.2 436.6M195.3 309.7 L245.5 346.1M232.4 263.9 L278.4 305.4M273.9 222.4 L315.4 268.4M319.7 185.3 L356.1 235.5M421.4 126.6 L446.6 183.2M476.3 105.5 L495.5 164.5M533.2 90.3 L546.0 150.9M591.3 81.1 L597.7 142.7M708.7 81.1 L702.3 142.7M766.8 90.3 L754.0 150.9M823.7 105.5 L804.5 164.5M878.6 126.6 L853.4 183.2M980.3 185.3 L943.9 235.5" fill="none" style="stroke:var(--m0)" stroke-width="12"/><path d="M163.3 921.0 L263.8 863.0M88.0 640.0 L204.0 640.0M163.3 359.0 L263.8 417.0M369.0 153.3 L427.0 253.8M650.0 78.0 L650.0 194.0M931.0 153.3 L873.0 253.8" fill="none" style="stroke:var(--m0)" stroke-width="23"/><path d="M293 300 L434 374 L375 452 Z" style="fill:var(--m2)"/><g clip-path="url(#h)"><rect x="300" y="280" width="420" height="980" style="fill:var(--m1)"/><path d="M660 270 L380 290 L410 455 L440 605 L662 862 L760 700 Z" style="fill:var(--m5)"/><path d="M660 270 L380 290 L410 455 L440 605 L560 440 Z" style="fill:var(--m4)"/><path d="M440 605 L662 862 L500 1015 L452 925 Z" style="fill:var(--m3)"/><path d="M452 925 L500 1015 L425 1082 Z" style="fill:var(--m6)"/></g><g transform="rotate(180 650 770)"><g clip-path="url(#h)"><rect x="300" y="280" width="420" height="980" style="fill:var(--m1)"/><path d="M660 270 L380 290 L410 455 L440 605 L662 862 L760 700 Z" style="fill:var(--m5)"/><path d="M660 270 L380 290 L410 455 L440 605 L560 440 Z" style="fill:var(--m4)"/><path d="M440 605 L662 862 L500 1015 L452 925 Z" style="fill:var(--m3)"/><path d="M452 925 L500 1015 L425 1082 Z" style="fill:var(--m6)"/></g></g></svg><span>Café <b>na Medida</b></span></h1><div class="ic"><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor" stroke="none"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="snd" id="help" aria-label="Como usar" title="Como usar">?</button><a class="snd" id="me" href="#conta" aria-label="Sua conta" title="Sua conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4.5 4-6 8-6s7 1.500 8 6"/></svg></a></div></div>
 <nav aria-label="Seções"><a href="#preparo">Preparo</a><a href="#pacotes">Pacotes</a><a href="#receitas">Receitas</a><a href="#diario">Diário</a><a href="#painel" id="adm" hidden>Admin</a></nav><div class="note" id="prazo" hidden><span></span><button class="lite" id="przok">Entendi</button><button class="lite" data-pedir>Pedir mais tempo</button></div><div class="note" id="aviso" hidden><span>O app está em teste. Você aceita que quem administra veja também os dias em que você usou e quantos preparos fez? Seus cafés e fotos não entram nisso. É opcional, não muda seu acesso e você pode mudar em Sua conta. <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit">Política de privacidade</a>.</span><button class="lite" id="avok">Aceito</button><button class="lite" id="avno">Não enviar</button></div><div class="note" id="mig" hidden><span></span><button class="lite">Levar para a conta</button></div></header>
 <main id="v-preparo">
 <style>
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;line-height:1;letter-spacing:-.02em}.logo svg{width:44px;height:52px;flex:none}.logo b{display:block;color:var(--cherry);white-space:nowrap}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .snd{height:44px;padding:0 11px;border-radius:22px;background:var(--well);font-weight:600;font-size:15px;flex:none}
 #m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -54,7 +56,8 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .val input::-webkit-inner-spin-button{appearance:none}
 #ck{width:100%;height:44px;border-radius:12px;background:var(--well);padding:0 12px;font-weight:600}#ck::placeholder{color:var(--gray);font-weight:400}
 #kp{width:100%;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:var(--well);color:var(--ink);font:inherit;font-weight:600}#kinfo{margin-top:6px;font-size:15px}#kinfo.low{color:var(--cherry);font-weight:600}
-.sub{color:var(--gray);margin:0}#clock{font-size:clamp(76px,22vw,128px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.sub{color:var(--gray);margin:0}#dial{position:relative;width:min(76vw,320px);margin:12px auto 4px;aspect-ratio:1;display:grid;place-content:center;text-align:center}#dial svg{position:absolute;inset:0;width:100%;height:100%}#dial line{stroke:var(--ink);opacity:.22}#dial line.on{stroke:var(--cherry);opacity:1}#dial path{fill:var(--cherry)}
+#run{text-align:center}#run .btn{width:100%}#clock{font-size:clamp(68px,19vw,92px);line-height:1;font-weight:800;letter-spacing:-.03em}
 #order{font-size:26px;line-height:1.15;font-weight:800;color:var(--cherry);margin:8px 0 2px}
 .track{height:8px;border-radius:4px;background:var(--well);overflow:hidden;margin-top:14px}.track i{display:block;height:100%;width:0;background:var(--coffee)}
 </style>
@@ -71,14 +74,14 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
   <div class="note" id="hint" hidden><span></span><button class="lite" id="hok">Aplicar</button><button class="lite" id="hno">Dispensar</button></div>
   <div id="kbox"><label for="kp">Pacote em uso</label><select id="kp"></select><p id="kinfo" class="sub"></p></div>
  </div>
- <div id="run" hidden><p class="sub" id="what"></p><div id="clock" role="timer">0:00</div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><div class="track"><i id="prog"></i></div><button class="lite" id="ss" style="margin-top:12px" hidden></button><button class="btn" id="reg" hidden>Registrar este café</button></div>
+ <div id="run" hidden><p class="sub" id="what"></p><div id="dial"><svg viewBox="0 0 320 320" aria-hidden="true"></svg><div id="clock" role="timer">0:00</div></div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><button class="lite" id="ss" style="margin-top:12px" hidden></button><button class="btn" id="reg" hidden>Registrar este café</button></div>
 </section>
 <style>
 #jar{width:100%;max-height:62vh;display:block}#jar path{transition:opacity 1.2s}
 .plan h2{font-size:clamp(24px,3.4vw,40px);line-height:1.05;margin:0 0 12px;font-weight:800}
 #steps{list-style:none;margin:0 -10px;padding:0}
 #steps li{display:grid;grid-template-columns:2.7em minmax(0,1fr) auto;gap:6px;padding:9px 10px;border-radius:10px}
-#steps b{font-weight:800}#steps .past{opacity:.72}#steps .now{background:#fff;color:#a82720;font-weight:800}
+#steps b{font-weight:800}#steps .past{opacity:.72}#steps .now{background:#fff;color:#8f3f10;font-weight:800}
 @media(min-width:1100px){#steps{font-size:20px}}
 </style>
 <section class="plan" aria-label="Despejos"><svg id="jar" viewBox="0 0 100 150" aria-hidden="true"></svg><div><h2 id="water"></h2><ol id="steps"></ol></div></section>
@@ -88,7 +91,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .inv{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;padding:0 16px;border-radius:24px;background:var(--well);color:var(--ink);font-weight:600;text-decoration:none}
 #go{flex:1;height:56px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:800;font-size:18px}
 </style>
-<section class="facts"><dl id="facts" style="margin:0"></dl><p id="tip" hidden></p><p>Os pesos são acumulados, como aparecem na balança. A receita é um ponto de partida: ajuste ao seu gosto. Os avisos usam o volume de música do aparelho, mesmo no modo silencioso. Toque no ícone de som para testar.</p><a class="inv" id="convidar" target="_blank" rel="noopener" href="https://wa.me/?text=Oi%21%20Fiz%20uma%20p%C3%A1gina%20que%20ajuda%20a%20preparar%20caf%C3%A9%20%E2%98%95%0Ahttps%3A%2F%2Fbrucemello.github.io%2Fcafe%2F%0A%0A1.%20Entre%20com%20o%20Google%20ou%20seu%20e-mail%20%287%20dias%20gr%C3%A1tis%29%0A2.%20Toque%20no%20seu%20m%C3%A9todo%20e%20coloque%20os%20gramas%20de%20caf%C3%A9%0A3.%20Toque%20em%20Iniciar%20e%20siga%20a%20tela">Convidar pelo WhatsApp</a></section>
+<section class="facts"><dl id="facts" style="margin:0"></dl><p id="tip" hidden></p><p>Os pesos são acumulados, como aparecem na balança. A receita é um ponto de partida: ajuste ao seu gosto. Os avisos usam o volume de música do aparelho, mesmo no modo silencioso. Toque no ícone de som para testar.</p><a class="inv" id="convidar" target="_blank" rel="noopener" href="https://wa.me/?text=Oi%21%20Criei%20o%20Caf%C3%A9%20na%20Medida%2C%20um%20app%20que%20ajuda%20a%20acertar%20o%20caf%C3%A9%20%E2%98%95%0Ahttps%3A%2F%2Fbrucemello.github.io%2Fcafe%2F%0A%0A1.%20Entre%20com%20o%20Google%20ou%20seu%20e-mail%20%287%20dias%20gr%C3%A1tis%29%0A2.%20Toque%20no%20seu%20m%C3%A9todo%20e%20coloque%20os%20gramas%20de%20caf%C3%A9%0A3.%20Toque%20em%20Iniciar%20e%20siga%20a%20tela">Convidar pelo WhatsApp</a></section>
 <div class="bar"><button id="go"></button></div>
 </main>
 <style>
@@ -192,21 +195,24 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div id="hole"></div><div id="tip-card" tabindex="-1"><button id="tq" aria-label="Fechar tutorial">×</button><h2 id="tt"></h2><p id="tx" aria-live="polite"></p><div class="end"><p id="tn"></p><button class="lite" id="tb"></button><button class="btn" id="tg"></button></div></div></div>
 <style>
-#hello{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;overscroll-behavior:contain}
-#hello .hi{background:var(--field);color:#fff;padding:max(28px,env(safe-area-inset-top,0px)) 20px 24px;display:flex;align-items:center;gap:18px}
-#hello .hi svg{width:84px;flex:none}#hello .hi p{margin:0;font-size:30px;line-height:1.05;font-weight:800}#hello .hi span{display:block;margin-top:8px;font-size:16px;line-height:1.35;font-weight:400}
+#hello{position:fixed;inset:0;z-index:8;color-scheme:dark;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#hello .hi{height:clamp(210px,34vh,330px);overflow:hidden;position:relative}#hello .hi img{position:absolute;width:clamp(330px,54vh,520px);left:50%;bottom:0;transform:translateX(-50%)}
+#brand{padding:24px 20px 0;max-width:480px;margin:auto}#brand p{margin:0;font-size:42px;line-height:.98;font-weight:800;letter-spacing:-.03em}#brand b{display:block;color:var(--cherry)}#brand span{display:block;margin-top:12px;font-size:17px;line-height:1.4}
+#hello #out>p:first-child{display:none}#hello #login{margin-top:0}
+#hello .btn{background:#f08a3c;color:#1d120d}
 #slot{padding:24px 20px 0;max-width:480px;margin:auto}#hello .no{max-width:480px;margin:auto;padding:20px 20px 40px}#hello .no .sub{font-size:14px;margin-top:6px}
 #hello #login{width:100%}
-@media(min-width:760px){#hello{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr}#hello[hidden]{display:none}#hello .hi{grid-row:1/-1;flex-direction:column;justify-content:center;text-align:center}#hello .hi svg{width:200px}#slot{grid-area:2/2;width:100%}#hello .no{grid-area:3/2;width:100%}}
+@media(min-width:760px){#hello{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto auto 1fr}#hello[hidden]{display:none}#hello .hi{grid-row:1/-1;height:auto}#hello .hi img{width:min(56vw,96vh);bottom:auto;top:50%;left:44%;transform:translate(-50%,-50%)}#brand{grid-area:2/2;width:100%}#slot{grid-area:3/2;width:100%}#hello .no{grid-area:4/2;width:100%}}
 </style>
 <div id="hello" role="dialog" aria-modal="true" aria-label="Boas-vindas" hidden>
- <div class="hi"><svg viewBox="0 0 100 150" aria-hidden="true"><path d="M75 64C99 61 99 120 79 120" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><path d="M20 42H62L80 141Q82 150 73 150H9Q0 150 2 141Z" fill="#fff" fill-opacity=".28"/><path d="M14 74H68L80 141Q82 150 73 150H9Q0 150 2 141Z" fill="#35160c"/><path d="M8 0H74L52 28H66V36H16V28H30Z" fill="#fff"/></svg><p>Boas-vindas ao Extração de café<span>Receitas com cronômetro, controle do pacote e um diário dos seus cafés.</span></p></div>
+ <div class="hi"><img src="xicara.svg" alt=""></div>
+ <div id="brand"><p>Café <b>na Medida</b></p><span>Do grão à xícara, sem erro. Você põe os gramas, o app diz quando despejar.</span></div>
  <div id="slot"></div>
  <div class="no"><p class="sub">O teste é grátis e dura 7 dias, contados do primeiro acesso. Depois, você pode pedir mais tempo aqui mesmo.</p></div>
 </div>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 <script>{
-// Mesmas receitas e contas do widget "Extração de Café": mudou aqui, muda lá.
+// Mesmas receitas e contas do widget "Café na Medida": mudou aqui, muda lá.
 const METHODS=[
  {id:"v60",name:"V60",ratio:16,bloom:3,pours:[[45,.6],[90,1]],end:180,drip:true,temp:94,grind:"Média-fina"},
  {id:"inox",name:"V60 inox",ratio:15,bloom:3,pours:[[45,.5],[75,.75],[105,1]],end:165,drip:true,temp:93,grind:"Média",tip:"O filtro de inox escoa mais rápido e deixa passar óleos e um pouco de pó. Despeje devagar e no centro; se ficar fraco, moa um pouco mais fino."},
@@ -217,7 +223,7 @@ const METHODS=[
  {id:"aeropress",name:"AeroPress",ratio:14,bloom:2,pours:[[30,1]],acts:[[90,"Pressionar","Pressione devagar"]],press:true,end:120,temp:88,grind:"Média-fina"},
  {id:"kalita",name:"Kalita",ratio:16,bloom:2,pours:[[45,.4],[75,.7],[105,1]],end:195,drip:true,temp:93,grind:"Média"},
  {id:"chemex",name:"Chemex",ratio:16,bloom:2,pours:[[45,.6],[105,1]],end:270,drip:true,temp:94,grind:"Média-grossa"}];
-const VERSAO="30/12/2026, versão 8";
+const VERSAO="30/12/2026, versão 9";
 const LIM={g:[8,60],r:[6,20],tp:[70,100]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},temps:{},clicks:{},hints:{},done:0,sound:true,run:null};
@@ -248,6 +254,13 @@ function jar(p,f){
  +(p.m.press?'<path d="M26 0H56V8H44V30H64V38H18V30H38V8H26Z" fill="#fff"/>':'<path d="M8 0H74L52 28H66V36H16V28H30Z" fill="#fff"/>')
  +pours.map((x,i)=>`<path d="${slab(150-x.w/p.water*H,150-(i?pours[i-1].w/p.water*H+1.4:0),!i)}" fill="#35160c" opacity="${f.is==="ready"||i<=f.now?1:.34}"/>`).join("");
 }
+// Mostrador na escala da marca: um traço longo em cada passo, e o ponteiro onde o preparo está
+let dialK="";
+function dial(p,f){
+ const N=90,i=Math.min(N,Math.floor(f.s/p.end*N)),k=i+JSON.stringify(p.steps)+p.end;if(k===dialK)return;dialK=k;
+ const big=new Set(p.steps.map(x=>Math.round(x.t/p.end*N)));
+ $("dial").firstChild.innerHTML=Array.from({length:N},(_,n)=>`<line x1="160" x2="160" y1="${big.has(n)?6:12}" y2="${big.has(n)?36:26}" stroke-width="${big.has(n)?7:3}" class="${n<=i?"on":""}" transform="rotate(${n*360/N} 160 160)"/>`).join("")+`<path d="M160 38L153 62H167Z" transform="rotate(${i*360/N} 160 160)"/>`;
+}
 let seen="";
 function draw(){
  const p=plan(),f=phase(p),idle=f.is==="idle",on=f.is==="on",k=JSON.stringify([S,R,K.map(x=>[x.id,x.nome,leftOf(x)]),f.is,f.now]);
@@ -264,7 +277,7 @@ function draw(){
   $("go").textContent=on?"Parar":f.is==="ready"?"Novo preparo":"Iniciar · "+clock(p.end);
  }
  if(on)follow(f.s);$("ss").hidden=!on;if(on){const m=!S.sound?"Som desligado. Toque aqui para ligar":sounding()?"Som tocando":"Som bloqueado. Toque aqui para ligar";if($("ss").textContent!==m)$("ss").textContent=m}
- if(!idle){$("clock").textContent=clock(Math.floor(f.s));$("prog").style.width=f.s/p.end*100+"%";
+ if(!idle){$("clock").textContent=clock(Math.floor(f.s));dial(p,f);
   const n=p.steps[f.now+1],left=Math.ceil((n?n.t:p.end)-f.s);$("next").textContent=on?(n?"Próximo passo em ":"Fim em ")+clock(left):"Extração de "+clock(p.end)}
 }
 // Som: uma faixa de áudio com o preparo inteiro (silêncio e avisos). O iPhone toca faixas mesmo no modo silencioso
@@ -296,7 +309,7 @@ function ring(){
  const a=player(),k=JSON.stringify([p.steps,p.end]);
  if(k!==auFor){auFor=k;if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(wav(p.end+1.5,beeps(p)));a.src=auUrl}
  if(s>.3||a.currentTime>.3)a.currentTime=s;synced=Date.now();
- try{if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:p.m.name+", "+p.water+" g de água",artist:"Extração de café"})}catch{}
+ try{if(navigator.mediaSession)navigator.mediaSession.metadata=new MediaMetadata({title:p.m.name+", "+p.water+" g de água",artist:"Café na Medida"})}catch{}
  // O gerador precisa nascer dentro do toque para servir de reserva
  try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{})}catch{}
  nodes.forEach(o=>{try{o.stop()}catch{}});nodes=[];how="a";const n=++try0,from=s,bad=name=>{if(n===try0&&S.run&&how==="a"){a.pause();planB(p,name)}};
@@ -473,7 +486,7 @@ $("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
  const rs=(j.receitas||[]).filter(x=>x&&typeof x.id==="string"&&/^[\w-]{1,40}$/.test(x.id)&&Array.isArray(x.steps)&&!check(x)),ds=(j.diario||[]).filter(x=>x&&typeof x.id==="string"&&/^[\w-]{1,40}$/.test(x.id)&&[x.at,x.g,x.r,x.water,x.end].every(Number.isFinite)).map(x=>({...x,stars:clamp(Math.round(+x.stars||0),[0,5])}));
  const ks=(j.pacotes||[]).filter(x=>x&&/^[\w-]{1,40}$/.test(x.id)&&[x.peso,x.base,x.baseAt,x.criado].every(Number.isFinite));
  for(const[k,l]of[["receitas",rs],["diario",ds],["pacotes",ks]])for(const x of l)if(!await put(k,x))return;
- toast(`Cópia restaurada: ${rs.length} receitas, ${ds.length} registros e ${ks.length} pacotes.`)}catch{toast("Esse arquivo não é uma cópia do Extração de café.")}};
+ toast(`Cópia restaurada: ${rs.length} receitas, ${ds.length} registros e ${ks.length} pacotes.`)}catch{toast("Esse arquivo não é uma cópia do Café na Medida.")}};
 // Tela de pacotes
 let packEd=null,kphoto="",adj=null;
 const day=v=>{const[y,m,d]=String(v).split("-").map(Number);return y?new Date(y,m-1,d):null},ago=v=>{const d=day(v);if(!d)return"";const n=Math.floor((Date.now()-d)/864e5);return n<0?"":n===0?"Torrado hoje":n===1?"Torrado ontem":`Torrado há ${n} dias`};

@@ -1,4 +1,6 @@
-# Extração de café
+# Café na Medida
+
+Do grão à xícara, sem erro.
 
 Receitas, despejos e cronômetro, controle do pacote de café, receitas próprias e diário com foto.
 
