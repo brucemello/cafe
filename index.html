@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-I2v/uGrcax3UjdF+079u5l4Jef1KtPhBEdRtzSQR27Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-5N2EeZxgaA7v5l14swiSTjyH7pf59tG0KDMGUpvOoWU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Café na Medida</title>
@@ -74,7 +74,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
   <div class="note" id="hint" hidden><span></span><button class="lite" id="hok">Aplicar</button><button class="lite" id="hno">Dispensar</button></div>
   <div id="kbox"><label for="kp">Pacote em uso</label><select id="kp"></select><p id="kinfo" class="sub"></p></div>
  </div>
- <div id="run" hidden><p class="sub" id="what"></p><div id="dial"><svg viewBox="0 0 320 320" aria-hidden="true"></svg><div id="clock" role="timer">0:00</div></div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><button class="lite" id="ss" style="margin-top:12px" hidden></button><button class="btn" id="reg" hidden>Registrar este café</button></div>
+ <div id="run" hidden><p class="sub" id="what"></p><div id="dial"><svg viewBox="0 0 320 320" aria-hidden="true"></svg><div id="clock" role="timer">0:00</div></div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><button class="lite" id="ss" style="margin-top:12px" hidden></button></div>
 </section>
 <style>
 #jar{width:100%;max-height:62vh;display:block}#jar path{transition:opacity 1.2s}
@@ -92,7 +92,19 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 #go{flex:1;height:56px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:800;font-size:18px}
 </style>
 <section class="facts"><dl id="facts" style="margin:0"></dl><p id="tip" hidden></p><p>Os pesos são acumulados, como aparecem na balança. A receita é um ponto de partida: ajuste ao seu gosto. Os avisos usam o volume de música do aparelho, mesmo no modo silencioso. Toque no ícone de som para testar.</p><a class="inv" id="convidar" target="_blank" rel="noopener" href="https://wa.me/?text=Oi%21%20Criei%20o%20Caf%C3%A9%20na%20Medida%2C%20um%20app%20que%20ajuda%20a%20acertar%20o%20caf%C3%A9%20%E2%98%95%0Ahttps%3A%2F%2Fbrucemello.github.io%2Fcafe%2F%0A%0A1.%20Entre%20com%20o%20Google%20ou%20seu%20e-mail%20%287%20dias%20gr%C3%A1tis%29%0A2.%20Toque%20no%20seu%20m%C3%A9todo%20e%20coloque%20os%20gramas%20de%20caf%C3%A9%0A3.%20Toque%20em%20Iniciar%20e%20siga%20a%20tela">Convidar pelo WhatsApp</a></section>
-<div class="bar"><button id="go"></button></div>
+<style>
+#reg{flex:1;height:56px;margin:0;padding:0 10px;border-radius:28px;font-size:17px}.bar:has(#reg:not([hidden])) #go{font-size:17px}
+/* No celular, o preparo cabe inteiro na tela: relógio, ordem, jarra e despejos */
+@media(max-width:759px){
+body.brew{--fix:422px}body.done{--fix:488px}body.brew:has(#ss:not([hidden])){--fix:474px}
+body.brew:has(#v-preparo:not([hidden])) :is(nav,header .note),body.done:has(#v-preparo:not([hidden])) header .note{display:none!important}
+:is(.brew,.done) .top{padding:8px 16px 10px}:is(.brew,.done) #what{font-size:15px}
+:is(.brew,.done) #dial{--d:clamp(150px,min(76vw,100svh - var(--fix) - var(--pv,0px)),320px);width:var(--d);margin:6px auto 2px}:is(.brew,.done) #clock{font-size:calc(var(--d)*.27)}
+:is(.brew,.done) #order{margin:0;font-size:25px}:is(.brew,.done) #ss{margin-top:8px!important}
+:is(.brew,.done) .plan{padding:10px 16px;grid-template-columns:100px minmax(0,1fr);gap:20px}:is(.brew,.done) #jar{height:142px}:is(.brew,.done) .plan h2{display:none}:is(.brew,.done) #steps li{padding:6px 10px}
+}
+</style>
+<div class="bar"><button class="btn" id="reg" hidden>Registrar café</button><button id="go"></button></div>
 </main>
 <style>
 .view{padding:20px 16px 170px;max-width:1240px}.view h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:800}
@@ -265,7 +277,7 @@ let seen="";
 function draw(){
  const p=plan(),f=phase(p),idle=f.is==="idle",on=f.is==="on",k=JSON.stringify([S,R,K.map(x=>[x.id,x.nome,leftOf(x)]),f.is,f.now]);
  if(k!==seen){seen=k;
-  $("setup").hidden=!idle;$("run").hidden=idle;
+  document.body.classList.toggle("brew",on);document.body.classList.toggle("done",f.is==="ready");$("setup").hidden=!idle;$("run").hidden=idle;
   $("m").innerHTML=all().map(m=>`<button data-id="${esc(m.id)}" aria-pressed="${m.id===p.m.id}">${esc(m.name)}</button>`).join("")+'<button class="new" data-id="">+ Criar</button>';
   for(const i of["g","r","tp"]){if(document.activeElement!==$(i))$(i).value=+(+p[i]).toFixed(1);$(i+"-").disabled=p[i]<=LIM[i][0];$(i+"+").disabled=p[i]>=LIM[i][1]}
   $("snd").setAttribute("aria-label","Som");$("snd").title=S.sound?"Som ligado":"Som desligado";$("wave").setAttribute("d",S.sound?"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12":"M16.500 9.500l5 5M21.500 9.500l-5 5");drawPick(p);if(f.is==="ready"&&S.counted!==S.run){S.counted=S.run;S.done++;save();count("fim");if(S.done===3)toast("Está gostando do app? Conte o que achou.",()=>show("conta"),"Opinar")}$("snd").setAttribute("aria-pressed",S.sound);
@@ -276,7 +288,7 @@ function draw(){
   const x=p.steps[f.now];$("order").textContent=on?(x.say||`Despeje até ${x.w} g`):f.is==="ready"?"Pronto, pode servir":"";
   $("go").textContent=on?"Parar":f.is==="ready"?"Novo preparo":"Iniciar · "+clock(p.end);
  }
- if(on)follow(f.s);$("ss").hidden=!on;if(on){const m=!S.sound?"Som desligado. Toque aqui para ligar":sounding()?"Som tocando":"Som bloqueado. Toque aqui para ligar";if($("ss").textContent!==m)$("ss").textContent=m}
+ if(on)follow(f.s);$("ss").hidden=!on||S.sound&&(sounding()||f.s<2);if(on){const m=!S.sound?"Som desligado. Toque aqui para ligar":sounding()?"Som tocando":"Som bloqueado. Toque aqui para ligar";if($("ss").textContent!==m)$("ss").textContent=m}
  if(!idle){$("clock").textContent=clock(Math.floor(f.s));dial(p,f);
   const n=p.steps[f.now+1],left=Math.ceil((n?n.t:p.end)-f.s);$("next").textContent=on?(n?"Próximo passo em ":"Fim em ")+clock(left):"Extração de "+clock(p.end)}
 }
