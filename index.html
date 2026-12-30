@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com 'sha256-v3paM325m6o6CW2HDxM4IB5PE4uwCn+q1fhs1AGW6Y8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com; frame-src https://extracao-cafe.firebaseapp.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Extração de café</title>
 <meta name="description" content="Escolha o método, informe os gramas de café e siga os despejos com cronômetro.">
@@ -215,7 +217,7 @@ const METHODS=[
  {id:"aeropress",name:"AeroPress",ratio:14,bloom:2,pours:[[30,1]],acts:[[90,"Pressionar","Pressione devagar"]],press:true,end:120,temp:88,grind:"Média-fina"},
  {id:"kalita",name:"Kalita",ratio:16,bloom:2,pours:[[45,.4],[75,.7],[105,1]],end:195,drip:true,temp:93,grind:"Média"},
  {id:"chemex",name:"Chemex",ratio:16,bloom:2,pours:[[45,.6],[105,1]],end:270,drip:true,temp:94,grind:"Média-grossa"}];
-const VERSAO="29/12/2026, versão 6";
+const VERSAO="30/12/2026, versão 7";
 const LIM={g:[8,60],r:[6,20],tp:[70,100]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},temps:{},clicks:{},hints:{},done:0,sound:true,run:null};
@@ -256,7 +258,7 @@ function draw(){
   $("snd").setAttribute("aria-label","Som");$("snd").title=S.sound?"Som ligado":"Som desligado";$("wave").setAttribute("d",S.sound?"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12":"M16.500 9.500l5 5M21.500 9.500l-5 5");drawPick(p);if(f.is==="ready"&&S.counted!==S.run){S.counted=S.run;S.done++;save();count("fim");if(S.done===3)toast("Está gostando do app? Conte o que achou.",()=>show("conta"),"Opinar")}$("snd").setAttribute("aria-pressed",S.sound);
   $("water").textContent=p.water+" g de água";jar(p,f);
   $("steps").innerHTML=p.steps.map((x,i)=>`<li class="${i===f.now?"now":!idle&&i<f.now?"past":""}"><span>${clock(x.t)}</span><span>${esc(x.name)}</span><b>${x.w?x.w+" g":""}</b></li>`).join("");
-  $("facts").innerHTML=[["Moagem",[p.m.grind||"Média",S.clicks[p.m.id]].filter(Boolean).join(", ")],["Sem termômetro",cool(p)],["Tempo total",clock(p.end)],["Rende cerca de",Math.round((p.water-2*p.g)/10)*10+" ml"]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+  $("facts").innerHTML=[["Moagem",[p.m.grind||"Média",S.clicks[p.m.id]].filter(Boolean).join(", ")],["Sem termômetro",cool(p)],["Tempo total",clock(p.end)],["Rende cerca de",Math.round((p.water-2*p.g)/10)*10+" ml"]].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("");
   const kp=pack();$("what").textContent=(kp?`Restam ${leftOf(kp)} g no pacote · `:"")+`${p.m.name} · ${p.g} g · 1:${num(p.r)}${p.m.moka?"":` · ${p.tp} °C`}`;drawTemp(p);$("reg").hidden=f.is!=="ready";$("tip").hidden=!p.m.tip;$("tip").textContent=p.m.tip||"";
   const x=p.steps[f.now];$("order").textContent=on?(x.say||`Despeje até ${x.w} g`):f.is==="ready"?"Pronto, pode servir":"";
   $("go").textContent=on?"Parar":f.is==="ready"?"Novo preparo":"Iniciar · "+clock(p.end);
@@ -336,7 +338,7 @@ function advise(x){const m=all().find(m=>m.id===x.method),t=x.tp??m?.temp??93,r=
  if(x.gosto==="fraco")return r-1>=6?{r:+(r-1).toFixed(1),txt:a+`fraco. Use menos água: proporção 1:${num(r-1)}.`}:{txt:a+"fraco. Moa um ponto mais fino."};
  if(x.gosto==="forte")return r+1<=20?{r:+(r+1).toFixed(1),txt:a+`forte demais. Use mais água: proporção 1:${num(r+1)}.`}:{txt:a+"forte demais. Use menos café."};
  return null}
-const count=c=>{if(!cloud||S.medir===false||S.aceite!==cloud.uid||!window.Nuvem?.contar)return;const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-");Promise.resolve(Nuvem.contar(k,c,VERSAO,{nome:cloud.nome||"",email:cloud.email||"",aceite:"politica 29/12/2026"})).catch(()=>{});return k};
+const count=c=>{if(!cloud||S.medir===false||S.aceite!==cloud.uid||!window.Nuvem?.contar)return;const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-");Promise.resolve(Nuvem.contar(k,c,VERSAO,{nome:(cloud.nome||"").slice(0,100),email:cloud.email||"",aceite:"politica 29/12/2026"})).catch(()=>{});return k};
 function opened(){drawT();$("aviso").hidden=!cloud||myAcc()?.adm||!$("prazo").hidden||locked()||S.medir===false||S.aceite===cloud.uid;const d=new Date().toDateString();if(cloud&&S.aceite===cloud.uid&&S.medir!==false&&S.dia!==d+cloud.uid){S.dia=d+cloud.uid;save();count("abriu")}}
 // Ajustes (temperatura, proporção, moedor) também vão para a conta
 const AJ=["method","g","ratios","temps","clicks","hints","pack"];let ajT;
@@ -421,7 +423,12 @@ const local={
  put:async(k,x)=>k==="receitas"?setR(localR().some(o=>o.id===x.id)?localR().map(o=>o.id===x.id?x:o):[...localR(),x]):tx(k,"readwrite",o=>o.put(x)),
  del:async(k,id)=>k==="receitas"?setR(localR().filter(o=>o.id!==id)):tx(k,"readwrite",o=>o.delete(id))};
 const KINDS=["receitas","diario","pacotes"];
-function got(k,list){if(k==="ajustes"){const a=list[0];if(a&&a.em>(S.em||0)&&!S.run){AJ.forEach(f=>{if(a[f]!==undefined)S[f]=a[f]});S.em=a.em;save();draw()}return}if(k==="receitas")R=list.filter(x=>Array.isArray(x.steps)).sort((a,b)=>a.id<b.id?-1:1);if(k==="diario")D=list.sort((a,b)=>b.at-a.at);if(k==="pacotes")K=list.filter(x=>Number.isFinite(x.base)).sort((a,b)=>b.criado-a.criado);
+// Nada que vem do banco, de um arquivo ou de um link entra na tela sem virar número ou texto simples
+const n0=v=>Number.isFinite(+v)?+v:0,tidy={
+ receitas:x=>({...x,g:n0(x.g),end:n0(x.end),temp:n0(x.temp)||93,name:String(x.name??""),grind:String(x.grind??""),steps:x.steps.map(p=>({...p,t:n0(p?.t),w:n0(p?.w),name:String(p?.name??"")}))}),
+ diario:x=>({...x,at:n0(x.at),stars:clamp(Math.round(n0(x.stars)),[0,5])}),
+ pacotes:x=>({...x,peso:n0(x.peso),base:n0(x.base),baseAt:n0(x.baseAt),criado:n0(x.criado),preco:n0(x.preco),usos:Array.isArray(x.usos)?x.usos.filter(u=>u&&typeof u==="object").map(u=>({...u,at:n0(u.at),g:n0(u.g)})):[]})};
+function got(k,list){if(k==="ajustes"){const a=list[0];if(a&&a.em>(S.em||0)&&!S.run){AJ.forEach(f=>{if(a[f]!==undefined)S[f]=a[f]});S.em=a.em;save();draw()}return}if(k==="receitas")R=list.filter(x=>Array.isArray(x.steps)&&x.steps.length).map(tidy.receitas).sort((a,b)=>a.id<b.id?-1:1);if(k==="diario")D=list.map(tidy.diario).sort((a,b)=>b.at-a.at);if(k==="pacotes")K=list.filter(x=>Number.isFinite(x.base)).map(tidy.pacotes).sort((a,b)=>b.criado-a.criado);
  draw();if(!$("v-receitas").hidden)drawR();if(!$("v-diario").hidden)drawD();if(!$("v-pacotes").hidden)drawK()}
 const load=async()=>{for(const k of KINDS)try{const l=await local.all(k);if(!cloud)got(k,l)}catch{}};
 const failed=()=>toast("Não foi possível salvar. Confira a conexão e tente de novo.");
@@ -546,7 +553,7 @@ $("pp").onclick=$("pe").onclick=async e=>{const b=e.target.closest("[data-b]");i
 $("of").onsubmit=async e=>{e.preventDefault();const texto=$("ot").value.trim();if(!nota&&!texto)return toast("Dê uma nota ou escreva sua opinião.");if(!cloud)return toast("Entre na sua conta para enviar a opinião.");const b=e.submitter||$("of").querySelector(".btn");b.disabled=true;
  try{await Promise.race([Nuvem.opinar({nota,texto,versao:VERSAO,email:$("oe").checked?cloud.email:""}),new Promise((_,no)=>setTimeout(no,12000))]);$("ot").value="";nota=0;$("os").querySelectorAll("input").forEach(i=>i.checked=false);rateO();toast("Obrigado! Sua opinião foi enviada.")}catch{toast("Não foi possível enviar agora. Tente de novo mais tarde.")}b.disabled=false};
 async function drawP(){const m=$("pmsg");if(!cloud){m.textContent="Entre com a conta de quem administra o app.";return}if(!$("pn").innerHTML)m.textContent="Carregando";
- try{const{uso:U,opinioes:O,bloqueados:B=[],acessos:A}=await Nuvem.painel();const ago=n=>{const d=new Date(Date.now()-n*864e5);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,"0")).join("-")},days=u=>Object.keys(u.dias||{}),brews=u=>Object.values(u.dias||{}).reduce((a,d)=>a+(d.inicio||0),0),wk=[0,1,2,3].map(w=>U.filter(u=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w))).length),all4=U.filter(u=>[0,1,2,3].every(w=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w)))).length,ns=O.filter(o=>o.nota);
+ try{const{uso:U,opinioes:O,bloqueados:B=[],acessos:A}=await Nuvem.painel();const ago=n=>{const d=new Date(Date.now()-n*864e5);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,"0")).join("-")},days=u=>Object.keys(u.dias||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)),brews=u=>Object.values(u.dias||{}).reduce((a,d)=>a+Math.max(0,Math.round(n0(d?.inicio))),0),wk=[0,1,2,3].map(w=>U.filter(u=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w))).length),all4=U.filter(u=>[0,1,2,3].every(w=>days(u).some(d=>d>ago(7*w+7)&&d<=ago(7*w)))).length,ns=O.filter(o=>o.nota);
   m.textContent=A===null?"Falta publicar as regras novas no Firebase. Até lá, ninguém tem prazo de uso.":"Cada pessoa tem 7 dias a partir do primeiro acesso. Os dias de uso e os preparos aparecem só para quem aceitou enviar.";
   $("pn").innerHTML=[[new Set([...U,...(A||[])].map(u=>u.uid)).size,"pessoas no teste"],[wk[0],"usaram nos últimos 7 dias"],[wk[1],"usaram na semana anterior"],[all4,"usaram nas 4 últimas semanas"],[U.reduce((a,u)=>a+brews(u),0),"preparos iniciados"],[ns.length?num(ns.reduce((a,o)=>a+o.nota,0)/ns.length):"0","nota média"]].map(([a,b])=>`<div class="card"><p class="left" style="margin:0!important">${esc(a)}</p><p class="sub">${b}</p></div>`).join("");
   const blk=new Set(B.map(b=>b.uid)),lastOf=u=>days(u).sort().at(-1)||"",when=d=>!d?"sem uso ainda":d>=ago(0)?"hoje":d===ago(1)?"ontem":day(d).toLocaleDateString("pt-BR",{day:"numeric",month:"long"}),lib=(a,n)=>{const k=(l,t)=>`<button class="lite" data-l="${l}" data-u="${esc(a.uid)}" data-n="${esc(n)}" data-t="${a.ate}">${t}</button>`;return(a.livre?"":k(7,"+7 dias")+k(30,"+30 dias")+k("livre","Sem prazo"))+(a.livre||Date.now()<a.ate||waits(a)?k("fim",!a.livre&&Date.now()>=a.ate?"Não liberar":"Encerrar"):"")},row=(uid,n,mail,txt,a)=>`<article class="card${blk.has(uid)?" off":""}"><h3>${esc(n)}</h3>${mail&&mail!==n?`<p class="sub">${esc(mail)}</p>`:""}<p>${txt}</p>${uid===cloud.uid?'<p class="sub">Você</p>':`<div class="acts">${a&&!blk.has(uid)?lib(a,n):""}<button class="lite" data-b="${blk.has(uid)?0:1}" data-u="${esc(uid)}" data-n="${esc(n)}">${blk.has(uid)?"Desbloquear":"Bloquear"}</button></div>`}</article>`;

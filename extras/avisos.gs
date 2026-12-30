@@ -47,7 +47,7 @@ function lerAcessos() {
     const j = JSON.parse(r.getContentText());
     (j.documents || []).forEach(d => {
       const f = d.fields || {}, ms = k => f[k] && f[k].timestampValue ? Date.parse(f[k].timestampValue) : 0;
-      const txt = k => (f[k] && f[k].stringValue) || '';
+      const txt = k => String((f[k] && f[k].stringValue) || '').replace(/\s+/g, ' ').slice(0, 100);
       lista.push({ uid: d.name.split('/').pop(), nome: txt('nome'), email: txt('email'), livre: !!(f.livre && f.livre.booleanValue), ate: ms('ate') || ms('inicio') + DIAS * 864e5, pedido: ms('pedido'), fim: ms('fim') });
     });
     pagina = j.nextPageToken || '';

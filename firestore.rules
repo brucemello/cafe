@@ -24,14 +24,27 @@ service cloud.firestore {
              && request.auth.token.email_verified == true
              && request.auth.token.email in ['SEU_EMAIL_AQUI'];
     }
-    match /pessoas/{uid}/{documento=**} {
+    match /pessoas/{uid}/{tipo}/{id} {
       allow read, delete: if dono(uid);
-      allow create, update: if usa(uid);
+      allow create, update: if usa(uid)
+                    && tipo in ['receitas', 'diario', 'pacotes', 'ajustes']
+                    && id.size() <= 60
+                    && request.resource.data.keys().size() <= 40;
     }
     match /uso/{uid} {
       allow read: if admin();
       allow delete: if dono(uid);
-      allow create, update: if usa(uid);
+      allow create, update: if usa(uid)
+                    && request.resource.data.keys().hasOnly(['ultimo', 'versao', 'nome', 'email', 'aceite', 'dias'])
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.nome is string
+                    && request.resource.data.nome.size() <= 100
+                    && request.resource.data.versao is string
+                    && request.resource.data.versao.size() <= 60
+                    && request.resource.data.aceite is string
+                    && request.resource.data.aceite.size() <= 60
+                    && request.resource.data.dias is map
+                    && request.resource.data.dias.size() <= 800;
     }
     match /acessos/{uid} {
       allow read, update, delete: if admin();
