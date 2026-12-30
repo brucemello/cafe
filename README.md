@@ -14,3 +14,4 @@ Página: https://brucemello.github.io/cafe/
 - `extras/avisos.gs`: Apps Script opcional que avisa por e-mail quando alguém termina o teste ou pede mais tempo.
 - Aba Admin (`#painel`): pessoas, uso, suspensão e opiniões, só para o e-mail que está nas regras.
 - `privacidade.html` e `termos.html`: textos legais. Mudou o que o app guarda, muda a política.
+- `como-usar.mp4` e `como-usar.jpg`: vídeo da ajuda (botão ? no alto) e a capa dele.

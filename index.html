@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-5N2EeZxgaA7v5l14swiSTjyH7pf59tG0KDMGUpvOoWU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-tG8jLcISKlQBgKikwAFwPt2yTxBsPZ82spdYLOg33z8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Café na Medida</title>
@@ -203,9 +203,12 @@ body.brew:has(#v-preparo:not([hidden])) :is(nav,header .note),body.done:has(#v-p
 #tip-card{position:absolute;left:16px;right:16px;margin:auto;max-width:420px;background:var(--bg);color:var(--ink);border-radius:22px;padding:18px;outline:0}
 #tq{position:absolute;top:6px;right:6px;width:44px;height:44px;font-size:24px;line-height:1;color:var(--gray)}#tip-card h2{margin:0 36px 6px 0;font-size:22px;line-height:1.15;font-weight:800}#tip-card p{margin:0}
 #tip-card .end{display:flex;align-items:center;gap:8px;margin-top:16px}#tip-card .btn{margin:0;min-height:44px}
+#tv{position:relative;display:block;width:100%;margin-top:14px;border-radius:16px;overflow:hidden;background:var(--field)}#tv img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}#tv span{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 14px;border-radius:20px;background:#1d120d;color:#fff3e0;font-weight:800;font-size:15px}#tv svg{width:14px;height:16px;fill:#f08a3c}
+#film{position:fixed;inset:0;z-index:30;background:#1d120d;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;padding:max(8px,env(safe-area-inset-top,0px)) 8px max(12px,env(safe-area-inset-bottom,0px))}#film button{justify-self:end;min-height:44px;padding:0 14px;color:#fff3e0;font-weight:800}#film video{height:100%;max-width:100%;aspect-ratio:9/16;background:#1d120d}
 #tn{margin-right:auto!important;color:var(--gray);font-size:15px}
 </style>
-<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div id="hole"></div><div id="tip-card" tabindex="-1"><button id="tq" aria-label="Fechar tutorial">×</button><h2 id="tt"></h2><p id="tx" aria-live="polite"></p><div class="end"><p id="tn"></p><button class="lite" id="tb"></button><button class="btn" id="tg"></button></div></div></div>
+<div id="film" role="dialog" aria-modal="true" aria-label="Vídeo: como preparar um V60 com o app" hidden><button id="fx">Fechar</button><video id="fv" controls playsinline preload="none" src="como-usar.mp4"></video></div>
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div id="hole"></div><div id="tip-card" tabindex="-1"><button id="tq" aria-label="Fechar tutorial">×</button><h2 id="tt"></h2><p id="tx" aria-live="polite"></p><button id="tv"><img src="como-usar.jpg" alt="" loading="lazy"><span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0L14 8L0 16Z"/></svg>Ver o vídeo, 1 minuto</span></button><div class="end"><p id="tn"></p><button class="lite" id="tb"></button><button class="btn" id="tg"></button></div></div></div>
 <style>
 #hello{position:fixed;inset:0;z-index:8;color-scheme:dark;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
 #hello .hi{height:clamp(210px,34vh,330px);overflow:hidden;position:relative}#hello .hi img{position:absolute;width:clamp(330px,54vh,520px);left:50%;bottom:0;transform:translateX(-50%)}
@@ -235,7 +238,7 @@ const METHODS=[
  {id:"aeropress",name:"AeroPress",ratio:14,bloom:2,pours:[[30,1]],acts:[[90,"Pressionar","Pressione devagar"]],press:true,end:120,temp:88,grind:"Média-fina"},
  {id:"kalita",name:"Kalita",ratio:16,bloom:2,pours:[[45,.4],[75,.7],[105,1]],end:195,drip:true,temp:93,grind:"Média"},
  {id:"chemex",name:"Chemex",ratio:16,bloom:2,pours:[[45,.6],[105,1]],end:270,drip:true,temp:94,grind:"Média-grossa"}];
-const VERSAO="30/12/2026, versão 9";
+const VERSAO="30/12/2026, versão 10";
 const LIM={g:[8,60],r:[6,20],tp:[70,100]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},temps:{},clicks:{},hints:{},done:0,sound:true,run:null};
@@ -622,7 +625,7 @@ load();
 
 // Tutorial: destaca as partes reais da tela, uma de cada vez
 const TOUR=[
- {t:"Vamos fazer um café?",x:"Em 1 minuto você aprende a usar: do método ao último despejo."},
+ {t:"Vamos fazer um café?",x:"Veja um V60 do começo ao fim ou faça o passo a passo nas telas."},
  {v:"preparo",q:"#m",t:"Escolha o método",x:"Toque no que você tem em casa. A receita muda na hora."},
  {v:"preparo",q:".two",t:"Diga quanto café vai usar",x:"Use + e − ou digite os gramas. Logo abaixo você ajusta a temperatura. Proporção 1:16 quer dizer 16 g de água para cada grama de café: número menor, café mais forte."},
  {v:"preparo",q:".plan",t:"Veja quanto e quando despejar",x:"Cada linha mostra o tempo e o peso que a balança deve marcar. O peso é o total, então não zere a balança entre os despejos."},
@@ -646,8 +649,8 @@ function step(n,dir=1){
  while(TOUR[n]?.q){if(TOUR[n].v)show(TOUR[n].v);at=n;route();if(target())break;n+=dir}
  if(!TOUR[n])return endTour();
  at=n;const d=TOUR[n],last=n===TOUR.length-1;if(d.v)show(d.v);route();
- $("tt").textContent=d.t;$("tx").textContent=d.x;$("tn").textContent=n&&!last?n+" de "+(TOUR.length-2):"";
- $("tb").textContent=n?"Voltar":"Agora não";$("tb").hidden=last;$("tg").textContent=n?last?"Fazer meu café":"Próximo":"Começar";
+ $("tt").textContent=d.t;$("tx").textContent=d.x;$("tv").hidden=n>0;$("tn").textContent=n&&!last?n+" de "+(TOUR.length-2):"";
+ $("tb").textContent=n?"Voltar":"Agora não";$("tb").hidden=last;$("tg").textContent=n?last?"Fazer meu café":"Próximo":"Passo a passo";
  const e=target();if(e&&e.id!=="go")scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-24),behavior:"instant"});
  place();requestAnimationFrame(place);$("tip-card").focus({preventScroll:true});
 }
@@ -656,8 +659,10 @@ function startTour(){if(locked())return toast("Peça mais tempo para voltar a us
 function endTour(){seenTour();at=-1;$("tour").hidden=true;rest(false);show("preparo");$("help").focus({preventScroll:true})}
 $("help").onclick=()=>{if($("rf").hidden&&$("df").hidden&&$("kf").hidden)startTour();else toast("Salve ou cancele o que está preenchendo para ver o tutorial.")};
 $("tq").onclick=()=>endTour();$("tg").onclick=()=>at===TOUR.length-1?endTour():step(at+1);$("tb").onclick=()=>at?step(at-1,-1):endTour();
+const film=on=>{const v=$("fv");$("film").hidden=!on;$("tour").inert=on;if(on){v.currentTime=0;v.play()?.catch(()=>{});$("fx").focus()}else{v.pause();$("tv").focus({preventScroll:true})}};
+$("tv").onclick=()=>film(true);$("fx").onclick=()=>film(false);$("fv").onended=()=>film(false);
 addEventListener("resize",place);addEventListener("scroll",place,{passive:true});
-document.addEventListener("keydown",e=>{if(at<0)return;if(e.key==="Escape")endTour();if(e.key==="ArrowRight")$("tg").click();if(e.key==="ArrowLeft"&&at)step(at-1,-1);if(e.key==="Tab"){const f=[$("tb"),$("tg"),$("tq")].filter(b=>!b.hidden),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1)+f.length)%f.length].focus()}});
+document.addEventListener("keydown",e=>{if(at<0)return;if(!$("film").hidden){if(e.key==="Escape")film(false);return}if(e.key==="Escape")endTour();if(e.key==="ArrowRight")$("tg").click();if(e.key==="ArrowLeft"&&at)step(at-1,-1);if(e.key==="Tab"){const f=[$("tb"),$("tg"),$("tq")].filter(b=>!b.hidden),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1)+f.length)%f.length].focus()}});
 drawMe();route();
 function firstTour(){if(locked())return;let first=true;try{first=!localStorage.getItem(KEY+"-tutorial")}catch{first=false}if(first&&!S.run&&(!location.hash||location.hash==="#preparo"))setTimeout(()=>{if($("hello").hidden&&at<0)startTour()},400)}
 hello();if($("hello").hidden)firstTour();
