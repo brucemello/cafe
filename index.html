@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-gZjpB6lA1C5gIDLeG7tMArHJeGY8TF/18xfKfGKUabg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ 'sha256-jDiZrZiNUumNG9516RcwcqJbfZ/2iiOd1Py3CY/PZ/k='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.google.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; frame-src https://extracao-cafe.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Café na Medida</title>
@@ -74,7 +74,7 @@ nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
    <div><label for="ck">Moedor</label><input id="ck" maxlength="14" autocomplete="off" placeholder="Ex.: 24 cliques"></div></div>
   <p class="sub" id="tinfo" style="font-size:15px;margin-top:-8px"></p>
   <div class="note" id="hint" hidden><span></span><button class="lite" id="hok">Aplicar</button><button class="lite" id="hno">Dispensar</button></div>
-  <div id="kbox"><label for="kp">Pacote em uso</label><select id="kp"></select><p id="kinfo" class="sub"></p></div>
+  <div id="kbox"><label for="kp">Pacote deste preparo</label><select id="kp"></select><p id="kinfo" class="sub"></p></div>
  </div>
  <div id="run" hidden><p class="sub" id="what"></p><div id="dial"><svg viewBox="0 0 320 320" aria-hidden="true"></svg><div id="clock" role="timer">0:00</div></div><p id="order" aria-live="assertive"></p><p class="sub" id="next"></p><button class="lite" id="ss" style="margin-top:12px" hidden></button></div>
 </section>
@@ -251,12 +251,14 @@ const METHODS=[
  {id:"fhed",name:"V60 Hedrick",by:"V60, despejo único",dose:15,ratio:15,bloom:3,pours:[[30,.4],[60,1]],end:140,temp:94,grind:"Média-fina",tip:"De Lance Hedrick. Molhe o pó em duas partes e depois ponha o resto da água de uma vez."},
  {id:"faer",name:"AeroPress Hoffmann",by:"AeroPress, 1 xícara",dose:11,ratio:200/11,fill:["Água"],acts:[[120,"Girar","Gire de leve"],[150,"Pressionar","Pressione devagar"]],press:true,end:180,temp:100,grind:"Média-fina",tip:"De James Hoffmann. Encaixe o êmbolo logo após a água, para ela não pingar."},
  {id:"fpre",name:"Prensa Hoffmann",by:"Prensa, 9 minutos",dose:30,ratio:50/3,fill:["Água"],acts:[[240,"Tirar a espuma","Mexa e tire a espuma"],[540,"Pressionar","Pressione devagar"]],press:true,end:570,temp:100,grind:"Média",tip:"De James Hoffmann. A espera longa deixa o pó assentar, e o café sai mais limpo."}];
-const VERSAO="30/12/2026, versão 11";
+const VERSAO="30/12/2026, versão 12";
 const LIM={g:[8,60],r:[6,20],tp:[70,100]},HALF=18e5,KEY="extracao-cafe";
 const $=i=>document.getElementById(i),clamp=(v,[a,b])=>Math.min(Math.max(v,a),b),clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 let S={method:"v60",g:20,ratios:{},temps:{},clicks:{},hints:{},done:0,sound:true,run:null};
 let R=[],D=[],K=[],cloud=null,fromCache=true;const localR=()=>{try{return JSON.parse(localStorage.getItem(KEY+"-receitas")||"[]")}catch{return[]}};R=localR();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
+// O pacote vale para um preparo só: começa em branco ao abrir, ao trocar de método e ao terminar
+if(!S.run)S.pack="";
 const all=()=>[...METHODS,...R.map(x=>({...x,custom:true,total:x.steps.reduce((a,p)=>Math.max(a,p.w||0),0)})).map(x=>({...x,ratio:x.total/x.g}))];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),num=v=>String(+(+v).toFixed(1)).replace(".",",");
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -270,7 +272,7 @@ function plan(id=S.method,g0,r0){
 function phase(p){
  if(!S.run)return{is:"idle",now:-1,s:0};
  const s=(Date.now()-S.run)/1000;
- if(s>=p.end+HALF/1000){S.run=null;save();return{is:"idle",now:-1,s:0}}
+ if(s>=p.end+HALF/1000){S.run=null;S.pack="";save();return{is:"idle",now:-1,s:0}}
  return s<p.end?{is:"on",now:p.steps.filter(x=>x.t<=s).length-1,s}:{is:"ready",now:p.steps.length,s:p.end};
 }
 function jar(p,f){
@@ -363,11 +365,11 @@ function span(x){const l=leftOf(x),u=byAt(x),last=u.slice(0,10),g=last.length?la
  if(u.length>2){const days=(Date.now()-u.at(-1).at)/864e5;if(days>=2)until=new Date(Date.now()+l/(u.reduce((a,b)=>a+b.g,0)/days)*864e5).toLocaleDateString("pt-BR",{day:"numeric",month:"long"})}
  return{l,n,until,low:n<=3}}
 const preps=n=>n===1?"1 preparo":n+" preparos";
-function stopRun(){const early=S.run&&phase(plan()).is==="on",u=S.use;S.run=null;S.use=null;hush();if(early&&u&&K.some(x=>x.id===u.id))toast(`Preparo parado. Devolver ${u.u.g} g ao pacote?`,()=>uso(u.id,u.u,false),"Devolver")}
+function stopRun(){const early=S.run&&phase(plan()).is==="on",u=S.use;S.run=null;S.use=null;S.pack="";hush();if(early&&u&&K.some(x=>x.id===u.id))toast(`Preparo parado. Devolver ${u.u.g} g ao pacote?`,()=>uso(u.id,u.u,false),"Devolver")}
 function drawPick(p){
  const e=$("kp"),open=K.filter(x=>leftOf(x)>0||x.id===S.pack),k=pack();
  if(document.activeElement!==e){e.innerHTML='<option value="">Sem pacote</option>'+open.map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}, ${leftOf(x)} g</option>`).join("")+'<option value="+">Cadastrar pacote</option>';e.value=k?k.id:""}
- const i=$("kinfo");i.className="sub";if(!k){i.textContent=K.length?"Escolha o pacote para descontar os gramas ao iniciar.":"Cadastre seu café para saber quantos preparos ainda tem.";return}
+ const i=$("kinfo");i.className="sub";if(!k){i.textContent=K.length?"Escolha o pacote para descontar os gramas. Em branco, nada é descontado.":"Cadastre seu café para saber quantos preparos ainda tem.";return}
  const l=leftOf(k),n=Math.floor(l/p.g);i.className=n<=3?"sub low":"sub";i.textContent=n?`Dá para ${preps(n)} de ${p.g} g.${k.preco?` Cada um custa ${cost(k,p.g)}.`:""}${n<=3?" Hora de comprar mais.":""}`:`O pacote tem ${l} g, menos que os ${p.g} g da receita.`;
 }
 // Temperatura: a do método, corrigida pela torra do pacote, até a pessoa mudar
@@ -388,9 +390,9 @@ function advise(x){const m=all().find(m=>m.id===x.method),t=x.tp??m?.temp??93,r=
 const count=c=>{if(!cloud||S.medir===false||S.aceite!==cloud.uid||!window.Nuvem?.contar)return;const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-");Promise.resolve(Nuvem.contar(k,c,VERSAO,{nome:(cloud.nome||"").slice(0,100),email:cloud.email||"",aceite:"politica 29/12/2026"})).catch(()=>{});return k};
 function opened(){drawT();$("aviso").hidden=!cloud||myAcc()?.adm||!$("prazo").hidden||locked()||S.medir===false||S.aceite===cloud.uid;const d=new Date().toDateString();if(cloud&&S.aceite===cloud.uid&&S.medir!==false&&S.dia!==d+cloud.uid){S.dia=d+cloud.uid;save();count("abriu")}}
 // Ajustes (temperatura, proporção, moedor) também vão para a conta
-const AJ=["method","g","ratios","temps","clicks","hints","pack"];let ajT;
+const AJ=["method","g","ratios","temps","clicks","hints"];let ajT;
 function pushAj(){if(!cloud)return;clearTimeout(ajT);ajT=setTimeout(()=>{if(!cloud)return;const x={id:"geral",em:S.em};AJ.forEach(k=>x[k]=S[k]??"");Nuvem.put("ajustes",x).catch(()=>{})},1500)}
-function pick(id,g,r){if(S.run)stopRun();const m=all().find(m=>m.id===id);if(!m)return false;const was=plan().m;if(!was.dose&&!was.custom)S.base=S.g;else if(was.dose)(S.doses??={})[was.id]=S.g;grp=null;S.method=id;S.g=g||(m.custom?m.g:m.dose?S.doses?.[id]??m.dose:was.dose||was.custom?S.base??20:S.g);if(r)S.ratios[id]=r;change();return true}
+function pick(id,g,r){if(S.run)stopRun();const m=all().find(m=>m.id===id);if(!m)return false;const was=plan().m;if(!was.dose&&!was.custom)S.base=S.g;else if(was.dose)(S.doses??={})[was.id]=S.g;grp=null;if(S.method!==id)S.pack="";S.method=id;S.g=g||(m.custom?m.g:m.dose?S.doses?.[id]??m.dose:was.dose||was.custom?S.base??20:S.g);if(r)S.ratios[id]=r;change();return true}
 const change=()=>{S.em=Date.now();save();draw();pushAj()};
 const set=(i,v)=>{v=clamp(i==="g"?Math.round(v):+(+v).toFixed(1),LIM[i]);if(i==="g")S.g=v;else if(i==="tp")S.temps[plan().m.id]=v;else S.ratios[plan().m.id]=v;change()};
 $("mt").onclick=e=>{const b=e.target.closest("button");if(b){grp=b.dataset.g;drawM(plan())}};
@@ -406,7 +408,7 @@ $("hok").onclick=()=>{const m=plan().m.id,h=S.hints[m];if(h?.tp)S.temps[m]=h.tp;
 $("ss").onclick=()=>{if(!S.sound){S.sound=true;change()}else if(sounding())toast("O som está saindo. Se não ouve, aumente o volume e veja se há fone ou caixa Bluetooth conectada.");ring()};
 $("snd").onclick=()=>{S.sound=!S.sound;change();if(S.run)return ring();hush();toast(S.sound?"Som ligado. Ouviu o aviso? Se não, aumente o volume do aparelho.":"Som desligado.");if(S.sound){auFor="";const a=player();if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(wav(1.4,[[.05,880,.3],[.39,1175,.3],[.73,1175,.5]]));a.src=auUrl;a.play()?.catch(()=>{})}};
 $("go").onclick=()=>{document.activeElement?.blur();if(S.run){stopRun();lock?.release?.();lock=null}else{S.run=Date.now();const p=plan();S.last={method:p.m.id,mname:p.m.name,g:p.g,r:+p.r.toFixed(1),water:p.water,end:p.end,tp:p.m.moka?undefined:p.tp,ck:S.clicks[p.m.id]||""};count("inicio");const k=pack();S.use=null;if(k){const l=leftOf(k),u={id:"u"+S.run,at:S.run,g:p.g,m:p.m.name};S.use={id:k.id,u};S.last.name=k.nome;uso(k.id,u,true);if(l<p.g)toast(`O pacote tinha só ${l} g. Confira o peso em Pacotes.`)}awake();scrollTo({top:0})}change();ring()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(S.run){awake();ring()}}});
+let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else{if(away&&!S.run&&Date.now()-away>HALF){S.pack="";save()}draw();if(S.run){awake();ring()}}});
 // Seções
 let toastT;const toast=(msg,undo,label="Desfazer")=>{const b=$("toast"),u=b.querySelector("button");b.querySelector("span").textContent=msg;u.hidden=!undo;u.textContent=label;u.onclick=()=>{undo?.();b.hidden=true};b.hidden=false;b.onclick=e=>{if(e.target!==u)b.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,undo?12000:5000)};
 const VIEWS=["preparo","pacotes","receitas","diario","conta","painel"];
@@ -476,7 +478,7 @@ const n0=v=>Number.isFinite(+v)?+v:0,tidy={
  receitas:x=>({...x,g:n0(x.g),end:n0(x.end),temp:n0(x.temp)||93,name:String(x.name??""),grind:String(x.grind??""),steps:x.steps.map(p=>({...p,t:n0(p?.t),w:n0(p?.w),name:String(p?.name??"")}))}),
  diario:x=>({...x,at:n0(x.at),stars:clamp(Math.round(n0(x.stars)),[0,5])}),
  pacotes:x=>({...x,peso:n0(x.peso),base:n0(x.base),baseAt:n0(x.baseAt),criado:n0(x.criado),preco:n0(x.preco),usos:Array.isArray(x.usos)?x.usos.filter(u=>u&&typeof u==="object").map(u=>({...u,at:n0(u.at),g:n0(u.g)})):[]})};
-function got(k,list){if(k==="ajustes"){const a=list[0];if(a&&a.em>(S.em||0)&&!S.run){AJ.forEach(f=>{if(a[f]!==undefined)S[f]=a[f]});S.em=a.em;save();draw()}return}if(k==="receitas")R=list.filter(x=>Array.isArray(x.steps)&&x.steps.length).map(tidy.receitas).sort((a,b)=>a.id<b.id?-1:1);if(k==="diario")D=list.map(tidy.diario).sort((a,b)=>b.at-a.at);if(k==="pacotes")K=list.filter(x=>Number.isFinite(x.base)).map(tidy.pacotes).sort((a,b)=>b.criado-a.criado);
+function got(k,list){if(k==="ajustes"){const a=list[0];if(a&&a.em>(S.em||0)&&!S.run){if(a.method!==S.method)S.pack="";AJ.forEach(f=>{if(a[f]!==undefined)S[f]=a[f]});S.em=a.em;save();draw()}return}if(k==="receitas")R=list.filter(x=>Array.isArray(x.steps)&&x.steps.length).map(tidy.receitas).sort((a,b)=>a.id<b.id?-1:1);if(k==="diario")D=list.map(tidy.diario).sort((a,b)=>b.at-a.at);if(k==="pacotes")K=list.filter(x=>Number.isFinite(x.base)).map(tidy.pacotes).sort((a,b)=>b.criado-a.criado);
  draw();if(!$("v-receitas").hidden)drawR();if(!$("v-diario").hidden)drawD();if(!$("v-pacotes").hidden)drawK()}
 const load=async()=>{for(const k of KINDS)try{const l=await local.all(k);if(!cloud)got(k,l)}catch{}};
 const failed=()=>toast("Não foi possível salvar. Confira a conexão e tente de novo.");
@@ -532,7 +534,7 @@ function drawK(){
  const open=K.filter(x=>leftOf(x)>0),t=open.reduce((a,x)=>a+leftOf(x),0),n=open.reduce((a,x)=>a+span(x).n,0);
  $("ksum").textContent=open.length?`Você tem ${t} g de café, cerca de ${preps(n)}.`:"Cadastre o café e o peso. A cada preparo iniciado, os gramas saem do pacote sozinhos.";
  const op=new Set([...document.querySelectorAll("#klist details[open]")].map(d=>d.dataset.id));
- $("klist").innerHTML=[...open,...K.filter(x=>!leftOf(x))].map(x=>{const s=span(x),u=byAt(x),i=esc(x.id),b=(a,l)=>`<button class="lite" data-a="${a}" data-id="${i}">${l}</button>`;return`<article class="card${s.l?"":" off"}">${okImg(x.foto)?`<img class="th" src="${x.foto}" alt="">`:""}<h3>${esc(x.nome)}</h3><p class="left">${s.l} g <small>de ${x.peso} g</small></p><div class="track" style="clear:both"><i style="width:${Math.min(100,s.l/x.peso*100)}%"></i></div><p class="${s.low?"low":""}">${s.l?s.n?`Cerca de ${preps(s.n)}${s.until?`, até ${s.until}`:""}${s.low?". Hora de comprar mais":""}`:"Não chega para mais um preparo":"Pacote terminado"}</p>${ago(x.torra)?`<p class="sub">${ago(x.torra)}${s.l?`. ${fresh(x)}`:""}</p>`:""}${x.preco&&s.l?`<p class="sub">${cost(x,x.usos?.length?byAt(x)[0].g:S.g)} por preparo</p>`:""}${adj===x.id?`<form class="adj" data-id="${i}"><input id="adjv" type="number" inputmode="numeric" min="0" max="5000" value="${s.l}" aria-label="Peso atual em gramas"><button class="lite">Salvar</button></form>`:""}<div class="acts">${s.l?x.id===S.pack?`<button class="lite" data-a="use" data-id="${i}" style="background:var(--coffee);color:var(--on)">Em uso</button>`:b("use","Usar"):""}${b("adj","Acertar peso")}${b("edit","Editar")}${b("del","Apagar")}</div>${u.length?`<details data-id="${i}" ${op.has(x.id)?"open":""}><summary>${u.length===1?"1 preparo":u.length+" preparos"} com este pacote</summary><ul>${u.slice(0,30).map(v=>`<li><span>${new Date(v.at).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})}, ${esc(v.m)}, ${v.g} g</span><button data-a="back" data-u="${esc(v.id)}" data-id="${i}">Devolver</button></li>`).join("")}</ul></details>`:""}</article>`}).join("");
+ $("klist").innerHTML=[...open,...K.filter(x=>!leftOf(x))].map(x=>{const s=span(x),u=byAt(x),i=esc(x.id),b=(a,l)=>`<button class="lite" data-a="${a}" data-id="${i}">${l}</button>`;return`<article class="card${s.l?"":" off"}">${okImg(x.foto)?`<img class="th" src="${x.foto}" alt="">`:""}<h3>${esc(x.nome)}</h3><p class="left">${s.l} g <small>de ${x.peso} g</small></p><div class="track" style="clear:both"><i style="width:${Math.min(100,s.l/x.peso*100)}%"></i></div><p class="${s.low?"low":""}">${s.l?s.n?`Cerca de ${preps(s.n)}${s.until?`, até ${s.until}`:""}${s.low?". Hora de comprar mais":""}`:"Não chega para mais um preparo":"Pacote terminado"}</p>${ago(x.torra)?`<p class="sub">${ago(x.torra)}${s.l?`. ${fresh(x)}`:""}</p>`:""}${x.preco&&s.l?`<p class="sub">${cost(x,x.usos?.length?byAt(x)[0].g:S.g)} por preparo</p>`:""}${adj===x.id?`<form class="adj" data-id="${i}"><input id="adjv" type="number" inputmode="numeric" min="0" max="5000" value="${s.l}" aria-label="Peso atual em gramas"><button class="lite">Salvar</button></form>`:""}<div class="acts">${s.l?x.id===S.pack?`<button class="lite" data-a="use" data-id="${i}" style="background:var(--coffee);color:var(--on)">Escolhido</button>`:b("use","Usar"):""}${b("adj","Acertar peso")}${b("edit","Editar")}${b("del","Apagar")}</div>${u.length?`<details data-id="${i}" ${op.has(x.id)?"open":""}><summary>${u.length===1?"1 preparo":u.length+" preparos"} com este pacote</summary><ul>${u.slice(0,30).map(v=>`<li><span>${new Date(v.at).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})}, ${esc(v.m)}, ${v.g} g</span><button data-a="back" data-u="${esc(v.id)}" data-id="${i}">Devolver</button></li>`).join("")}</ul></details>`:""}</article>`}).join("");
 }
 function kpic(){$("kpv").innerHTML=kphoto?`<img src="${kphoto}" alt="Foto do pacote">`:"Foto do pacote (opcional)"}
 function openK(x){show("pacotes");packEd=x||null;kphoto=okImg(x?.foto);$("kt").textContent=x?"Editar pacote":"Novo pacote";$("kn").value=x?.nome||"";$("kw").value=x?.peso||"";$("ka").value="";$("kab").hidden=!!x;$("kd").value=x?.torra||"";$("kt2").value=x?.nivel||"";$("kr").value=x?.preco?String(x.preco).replace(".",","):"";$("kerr").hidden=true;$("kl").hidden=true;$("kf").hidden=false;kpic()}
@@ -541,7 +543,7 @@ $("knew").onclick=()=>openK();$("kx").onclick=closeK;
 $("kph").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{kphoto=await shrink(f);kpic()}catch{$("kerr").textContent=BADPIC;$("kerr").hidden=false}};
 $("kf").onsubmit=async e=>{e.preventDefault();const nome=$("kn").value.trim(),peso=Math.round(+$("kw").value),a=$("ka").value===""?peso:Math.round(+$("ka").value),bad=!nome?"Diga qual é o café.":!(peso>=1&&peso<=5000)?"Informe o peso do pacote em gramas, como 250.":!packEd&&!(a>=0&&a<=peso)?"O que tem agora não pode passar do peso do pacote.":"";
  $("kerr").hidden=!bad;$("kerr").textContent=bad;if(bad)return;const nivel=$("kt2").value,pr=$("kr").value.replace(/[^\d.,]/g,""),preco=+(pr.includes(",")?pr.replace(/\./g,"").replace(",","."):pr)||0;const n=Date.now(),old=packEd&&K.find(x=>x.id===packEd.id),x=old?{...old,nome,peso,nivel,preco,base:old.base===old.peso?peso:old.base,torra:$("kd").value,foto:kphoto}:{id:"p"+n,nome,peso,nivel,preco,base:a,baseAt:n,criado:n,torra:$("kd").value,foto:kphoto,usos:[]};
- if(await put("pacotes",x)){if(!old&&!pack()&&a)S.pack=x.id;change();closeK();toast("Pacote salvo.")}};
+ if(await put("pacotes",x)){change();closeK();toast("Pacote salvo.")}};
 $("klist").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const x=K.find(o=>o.id===b.dataset.id),a=b.dataset.a;if(!x)return;
  if(a==="use"){S.pack=x.id;change();show("preparo")}
  if(a==="edit")openK(x);
@@ -650,7 +652,7 @@ const TOUR=[
  {v:"preparo",q:".two",t:"Diga quanto café vai usar",x:"Use + e − ou digite os gramas. Logo abaixo você ajusta a temperatura. Proporção 1:16 quer dizer 16 g de água para cada grama de café: número menor, café mais forte."},
  {v:"preparo",q:".plan",t:"Veja quanto e quando despejar",x:"Cada linha mostra o tempo e o peso que a balança deve marcar. O peso é o total, então não zere a balança entre os despejos."},
  {v:"preparo",q:"#go",t:"Inicie junto com a água",x:"Toque aqui ao começar a despejar. A tela diz o que fazer e apita a cada passo. Aumente o volume do celular antes de começar."},
- {v:"pacotes",q:"#knew",t:"Controle o seu pacote",x:"Cadastre o café e o peso. Cada preparo iniciado desconta os gramas, e você vê quantos ainda dá para fazer."},
+ {v:"pacotes",q:"#knew",t:"Controle o seu pacote",x:"Cadastre o café e o peso. Escolha o pacote antes de iniciar para descontar os gramas, e você vê quantos ainda dá para fazer."},
  {v:"receitas",q:"#rnew",t:"Crie a sua extração",x:"Comece por um método pronto e mude os tempos e os pesos. Sua receita aparece junto dos outros métodos."},
  {v:"diario",q:"#dnew",t:"Guarde os cafés que fizer",x:"Registre com foto, nota e o que achou. Depois, toque em Repetir para fazer igual."},
  {q:"#me",t:"Sua conta",x:"Seus pacotes, receitas e fotos ficam guardados e aparecem em qualquer aparelho em que você entrar. Aqui você também vê até quando vai o seu acesso."},
